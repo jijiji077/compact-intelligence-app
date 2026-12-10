@@ -165,7 +165,12 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
     mode: SidebarGesture["mode"],
   ) => {
     if (!window.matchMedia("(max-width: 767px)").matches) return;
-    if (mode === "open" && document.querySelector('[data-ci-keyboard-open="true"]')) return;
+    const active = document.activeElement;
+    if (
+      mode === "open" &&
+      active instanceof HTMLElement &&
+      active.matches('input, textarea, select, [contenteditable="true"]')
+    ) return;
     const touch = event.touches[0];
     if (!touch || isSidebarGestureIgnored(event.target)) return;
     // Leave Android's system Back edge untouched; gestures can start anywhere beyond it.

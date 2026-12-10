@@ -357,12 +357,8 @@ body,
   }
 }
 
-[data-ci-keyboard-open="true"] {
-  --ci-safe-bottom: 0px;
-}
-
 @media (max-width: 767px) {
-  [data-ci-keyboard-open="true"] .ci-mobile-dock {
+  #root:has([data-slot="composer-root"]:focus-within, [data-slot="composer-root"] [aria-label="Send message"]:active) .ci-mobile-dock {
     display: none;
   }
 }

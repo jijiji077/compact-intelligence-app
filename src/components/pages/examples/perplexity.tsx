@@ -457,7 +457,7 @@ const ActiveChatScreen: FC = () => (
 const WelcomeScreen: FC<{
   onOpenGuide?: () => void;
 }> = ({ onOpenGuide }) => (
-  <section data-slot="welcome-screen" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
+  <section data-slot="welcome-screen" className="flex min-h-0 flex-1 flex-col items-center justify-start gap-6 pt-12 pb-4 text-center">
     <img
       src="/logo.png"
       alt="Compact Intelligence"
@@ -726,33 +726,7 @@ type EmptyStateProps = {
 
 const useWelcomeChatMode = () => {
   const threadIsEmpty = useAuiState((s) => s.thread.isEmpty);
-  const [switchingToConversation, setSwitchingToConversation] = useState(false);
-  const activeChat = !threadIsEmpty || switchingToConversation;
-
-  useEffect(() => {
-    let switchingTimer: number | undefined;
-    const handleNewThread = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('[data-slot="aui_thread-list-new"]')) {
-        if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
-        setSwitchingToConversation(false);
-        return;
-      }
-      if (!target.closest('[data-slot="aui_thread-list-item-trigger"]')) return;
-      setSwitchingToConversation(true);
-      if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
-      switchingTimer = window.setTimeout(() => setSwitchingToConversation(false), 1200);
-    };
-
-    document.addEventListener("click", handleNewThread, true);
-    return () => {
-      document.removeEventListener("click", handleNewThread, true);
-      if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
-    };
-  }, []);
-
-  return { activeChat };
+  return { activeChat: !threadIsEmpty };
 };
 
 const SimpleEmptyState: FC<EmptyStateProps & { onOpenSettings?: () => void }> = ({
@@ -990,6 +964,7 @@ const ComposerPrimaryAction: FC = () => {
       >
         <ComposerPrimitive.Send
           aria-label="Send message"
+          onPointerDown={(event) => event.preventDefault()}
           className={cn(
             composerPrimaryActionClassName,
             composerPrimaryActionColorsClassName,

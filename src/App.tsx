@@ -216,11 +216,6 @@ export default function App() {
   );
   const [error, setError] = useState<string | null>(null);
   const [assistantPhase, setAssistantPhase] = useState<AssistantPhase>('idle');
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const keyboardRootRef = useRef<HTMLDivElement>(null);
-  const keyboardOpenRef = useRef(false);
-  const keyboardDismissedAtRef = useRef(0);
-  const lastEditableFocusAtRef = useRef(0);
 
   const telemetry = useTelemetryStore();
 
@@ -234,102 +229,6 @@ export default function App() {
   useEffect(() => {
     thinkingEnabledRef.current = thinkingEnabled;
   }, [thinkingEnabled]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Android may restore focus and show the IME before this effect mounts.
-    // screen.height gives Capacitor a stable, pre-keyboard viewport baseline.
-    let restingHeight = Math.max(
-      window.innerHeight,
-      document.documentElement.clientHeight,
-      Capacitor.isNativePlatform() ? window.screen.height : 0,
-    );
-    const visualViewport = window.visualViewport;
-    let viewportUpdateFrame = 0;
-    const currentHeight = () => visualViewport?.height ?? window.innerHeight;
-    const isEditableFocused = () => {
-      const active = document.activeElement;
-      return active instanceof HTMLElement && (
-        active.matches('input, textarea, select') || active.isContentEditable
-      );
-    };
-    const onFocusIn = (event: FocusEvent) => {
-      const target = event.target;
-      if (target instanceof HTMLElement && (
-        target.matches('input, textarea, select') || target.isContentEditable
-      )) {
-        lastEditableFocusAtRef.current = Date.now();
-      }
-      updateViewport();
-    };
-    const applyViewport = () => {
-      const focused = isEditableFocused();
-      const height = currentHeight();
-      const viewportShrunk = restingHeight - height > 120;
-      const keyboardOpen = viewportShrunk && (
-        focused || keyboardOpenRef.current || Capacitor.isNativePlatform()
-      );
-
-      if (!focused && height > restingHeight - 80) {
-        restingHeight = Math.max(window.innerHeight, document.documentElement.clientHeight, height);
-      }
-
-      const root = keyboardRootRef.current;
-      if (root) {
-        const nextTop = keyboardOpen
-          ? `${Math.round(visualViewport?.offsetTop ?? 0)}px`
-          : '0px';
-        const nextHeight = `${Math.round(keyboardOpen ? height : restingHeight)}px`;
-        if (root.style.position !== 'fixed') root.style.position = 'fixed';
-        if (root.style.insetInline !== '0px') root.style.insetInline = '0px';
-        if (root.style.top !== nextTop) root.style.top = nextTop;
-        if (root.style.height !== nextHeight) root.style.height = nextHeight;
-      }
-      if (keyboardOpenRef.current !== keyboardOpen) {
-        setKeyboardOpen(keyboardOpen);
-      }
-      if (keyboardOpenRef.current && !keyboardOpen) {
-        keyboardDismissedAtRef.current = Date.now();
-        requestAnimationFrame(() => window.scrollTo(0, 0));
-      }
-      keyboardOpenRef.current = keyboardOpen;
-    };
-    const updateViewport = () => {
-      if (viewportUpdateFrame) return;
-      viewportUpdateFrame = window.requestAnimationFrame(() => {
-        viewportUpdateFrame = 0;
-        applyViewport();
-      });
-    };
-    const onFocusOut = (event: FocusEvent) => {
-      const target = event.target;
-      if (target instanceof HTMLElement && (
-        target.matches('input, textarea, select') || target.isContentEditable
-      )) {
-        keyboardDismissedAtRef.current = Date.now();
-      }
-      requestAnimationFrame(updateViewport);
-    };
-
-    document.addEventListener('focusin', onFocusIn);
-    document.addEventListener('focusout', onFocusOut);
-    window.addEventListener('resize', updateViewport);
-    window.addEventListener('orientationchange', updateViewport);
-    visualViewport?.addEventListener('resize', updateViewport);
-    visualViewport?.addEventListener('scroll', updateViewport);
-    updateViewport();
-
-    return () => {
-      document.removeEventListener('focusin', onFocusIn);
-      document.removeEventListener('focusout', onFocusOut);
-      window.removeEventListener('resize', updateViewport);
-      window.removeEventListener('orientationchange', updateViewport);
-      visualViewport?.removeEventListener('resize', updateViewport);
-      visualViewport?.removeEventListener('scroll', updateViewport);
-      if (viewportUpdateFrame) window.cancelAnimationFrame(viewportUpdateFrame);
-    };
-  }, []);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -356,11 +255,11 @@ export default function App() {
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
       if (dismissTopOverlay()) return;
       const active = document.activeElement;
-      const isEditable = active instanceof HTMLElement && active.matches('input, textarea, [contenteditable="true"]');
-      const keyboardJustDismissed = Date.now() - keyboardDismissedAtRef.current < 900;
-      const editableFocusedRecently = Date.now() - lastEditableFocusAtRef.current < 1800;
-      if (keyboardOpenRef.current || keyboardJustDismissed || editableFocusedRecently || isEditable) {
-        if (isEditable) active.blur();
+      if (
+        active instanceof HTMLElement &&
+        active.matches('input, textarea, [contenteditable="true"]')
+      ) {
+        active.blur();
         return;
       }
       if (canGoBack && typeof window !== 'undefined' && window.history.length > 1) {
@@ -460,8 +359,6 @@ export default function App() {
     <AppErrorBoundary>
       <AssistantRuntimeProvider runtime={runtime} config={auiConfig}>
         <div
-          ref={keyboardRootRef}
-          data-ci-keyboard-open={keyboardOpen ? 'true' : 'false'}
           className="h-dvh w-full overflow-hidden bg-[#ffffff] dark:bg-[#0f0f10]"
         >
           <div className={settingsOpen || guideOpen ? 'hidden' : 'h-full'}>
