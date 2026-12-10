@@ -41,7 +41,7 @@ function renderFormattedText(text: string): ReactNode {
       return (
         <code
           key={idx}
-          className="rounded bg-[#f4f4f5] px-1.5 py-0.5 font-mono text-[11px] text-[#18181b] dark:bg-[#1a1816] dark:text-[#ece7df]"
+          className="rounded bg-[#f0eff2] px-1.5 py-0.5 font-mono text-[11px] text-[#24232b] dark:bg-[#141416] dark:text-[#ebe9ee]"
         >
           {part.slice(1, -1)}
         </code>
@@ -136,24 +136,24 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
   };
 
   const cardClass =
-    'rounded-2xl border border-[#e4e4e7] bg-[#ffffff] p-4 sm:p-5 dark:border-[#38332e] dark:bg-[#23211f]';
+    'ci-glass-card rounded-2xl border border-[#e8e7e7] bg-[#ffffff] p-4 sm:p-5 dark:border-[#343438] dark:bg-[#19191b]';
 
   return (
     <div
       data-slot="hitchhikers-guide-page"
       dir={content.dir}
       lang={content.code}
-      className="flex h-full flex-col overflow-hidden bg-[#ffffff] text-[#18181b] dark:bg-[#171615] dark:text-[#f5f2ed]"
+      className="ci-chat-surface flex h-full flex-col overflow-hidden bg-[#ffffff] text-[#24232b] dark:bg-[#0f0f10] dark:text-[#f6f8fc]"
     >
       {/* Top Bar */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#e4e4e7] bg-[#ffffff] px-4 pt-[calc(0.75rem+var(--ci-safe-top))] pb-3 sm:px-6 dark:border-[#2e2a26] dark:bg-[#1d1b19]/90">
+      <header className="ci-glass flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#e8e7e7] bg-[#ffffff] px-4 pt-[calc(0.75rem+var(--ci-safe-top))] pb-3 sm:px-6 dark:border-[#26374a] dark:bg-[#141416]/90">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
           <button
             type="button"
             data-slot="guide-back-button"
             onClick={onClose}
             aria-label={content.labels.backToChat}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-1.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#f5f2ed] dark:hover:bg-[#2f2c28]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-3 py-1.5 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#f6f8fc] dark:hover:bg-[#25232c]"
           >
             <ArrowLeftIcon className={`size-3.5 ${content.dir === 'rtl' ? 'rotate-180' : ''}`} />
             <span>{content.labels.backToChat}</span>
@@ -164,11 +164,11 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
               <h1 className="font-display text-base leading-snug font-semibold tracking-[-0.02em]">
                 {content.guideName}
               </h1>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-700 uppercase dark:text-emerald-300">
+              <span className="ci-brand-gold rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
                 {content.epigraph}
               </span>
             </div>
-            <p className="text-[11px] leading-snug text-[#71717a] dark:text-[#9d968d]">
+            <p className="text-[11px] leading-snug text-[#7d7c82] dark:text-[#9e9e9e]">
               {content.tagline}
             </p>
           </div>
@@ -178,7 +178,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
           type="button"
           data-slot="guide-save-workspace"
           onClick={handleSaveToWorkspace}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-1.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#f5f2ed] dark:hover:bg-[#2f2c28]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-3 py-1.5 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#f6f8fc] dark:hover:bg-[#25232c]"
         >
           {savedNotice ? (
             <>
@@ -197,9 +197,9 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
       {/* Multilingual Language Switcher Bar */}
       <div
         dir="ltr"
-        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e4e4e7] bg-[#fafafa] px-4 py-2 sm:px-6 dark:border-[#2e2a26] dark:bg-[#1a1816]"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e8e7e7] bg-[#f4f6f9] px-4 py-2 sm:px-6 dark:border-[#26374a] dark:bg-[#141416]"
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#71717a] dark:text-[#9d968d]">
+        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#7d7c82] dark:text-[#9e9e9e]">
           <GlobeIcon className="size-3.5 shrink-0" />
           <span>{content.labels.languageLabel}:</span>
         </div>
@@ -207,7 +207,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
         <div
           role="group"
           aria-label="Guide language selector"
-          className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          className="ci-button-group flex min-w-0 flex-1 flex-wrap items-center overflow-x-auto pb-0.5 sm:overflow-visible sm:pb-0"
         >
           {GUIDE_LANGUAGES.map((item) => {
             const active = lang === item.code;
@@ -220,8 +220,8 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                 onClick={() => handleSelectLanguage(item.code)}
                 className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                    : 'border-[#e4e4e7] bg-[#ffffff] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]'
+                    ? 'border-[#007fff] bg-[#007fff] text-white dark:border-[#007fff] dark:bg-[#007fff] dark:text-white'
+                    : 'border-[#e8e7e7] bg-[#ffffff] text-[#55545e] hover:bg-[#f0eff2] hover:text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc]'
                 }`}
               >
                 <span>{item.nativeName}</span>
@@ -236,7 +236,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <nav
           aria-label="Guide chapters"
-          className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#e4e4e7] bg-[#f4f4f5] px-4 py-2.5 md:w-60 md:flex-col md:border-r md:border-b-0 md:p-4 dark:border-[#2e2a26] dark:bg-[#1a1816]"
+          className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#e8e7e7] bg-[#f0eff2] px-4 py-2.5 md:w-60 md:flex-col md:border-r md:border-b-0 md:p-4 dark:border-[#26374a] dark:bg-[#141416]"
         >
           <button
             type="button"
@@ -246,8 +246,8 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
             }}
             className={`rounded-xl px-3 py-2 text-start text-xs font-medium whitespace-nowrap transition-colors ${
               activeChapterId === 'all' && !normalizedQuery
-                ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                : 'text-[#52525b] hover:bg-[#e4e4e7] dark:text-[#b6afa6] dark:hover:bg-[#262320]'
+                ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                : 'text-[#55545e] hover:bg-[#e8e7e7] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]'
             }`}
           >
             {content.labels.allChapters}
@@ -266,8 +266,8 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                 }}
                 className={`rounded-xl px-3 py-2 text-start text-xs font-medium whitespace-nowrap transition-colors md:whitespace-normal ${
                   active
-                    ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                    : 'text-[#52525b] hover:bg-[#e4e4e7] dark:text-[#b6afa6] dark:hover:bg-[#262320]'
+                    ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                    : 'text-[#55545e] hover:bg-[#e8e7e7] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]'
                 }`}
               >
                 {chapter.navLabel}
@@ -280,21 +280,21 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
           <div className="mx-auto max-w-4xl space-y-4">
             {/* Search Input */}
             <div className="relative">
-              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 size-3.5 -translate-y-1/2 text-[#71717a] dark:text-[#9d968d]" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 size-3.5 -translate-y-1/2 text-[#7d7c82] dark:text-[#9e9e9e]" />
               <input
                 type="search"
                 data-slot="guide-search-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={content.labels.searchPlaceholder}
-                className="w-full rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] py-2 ps-9 pe-9 text-xs text-[#18181b] outline-none focus:border-[#a1a1aa] dark:border-[#3a342f] dark:bg-[#1a1816] dark:text-[#f5f2ed] dark:focus:border-[#6a6258]"
+                className="w-full rounded-xl border border-[#e8e7e7] bg-[#f0eff2] py-2 ps-9 pe-9 text-xs text-[#24232b] outline-none focus:border-[#9e9e9e] dark:border-[#343438] dark:bg-[#141416] dark:text-[#f6f8fc] dark:focus:border-[#66b2ff]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded-full p-1 text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#f5f2ed]"
+                  className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded-full p-1 text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#f6f8fc]"
                 >
                   <XIcon className="size-3.5" />
                 </button>
@@ -302,14 +302,14 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
             </div>
 
             {isLoadingLang && (
-              <div className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-4 py-2.5 text-xs text-[#71717a] dark:border-[#38332e] dark:bg-[#1d1b19] dark:text-[#9d968d]">
+              <div className="rounded-xl border border-[#e8e7e7] bg-[#f4f6f9] px-4 py-2.5 text-xs text-[#7d7c82] dark:border-[#343438] dark:bg-[#141416] dark:text-[#9e9e9e]">
                 {content.labels.loadingLocale}
               </div>
             )}
 
             {visibleChapters.length === 0 ? (
               <div className={cardClass}>
-                <p className="text-xs text-[#71717a] dark:text-[#9d968d]">
+                <p className="text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
                   {content.labels.noMatches}
                 </p>
               </div>
@@ -317,19 +317,19 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
               visibleChapters.map((chapter) => (
                 <section key={chapter.id} data-chapter-section={chapter.id} className={cardClass}>
                   <div className="flex items-start gap-2.5">
-                    <BookOpenIcon className="mt-0.5 size-4 shrink-0 text-[#52525b] dark:text-[#b6afa6]" />
+                    <BookOpenIcon className="mt-0.5 size-4 shrink-0 text-[#55545e] dark:text-[#c9c6d1]" />
                     <div className="min-w-0 flex-1">
                       <h2 className="font-display text-sm font-semibold tracking-[-0.01em] sm:text-base">
                         {chapter.title}
                       </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-[#52525b] dark:text-[#c7bfb5]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                         {renderFormattedText(chapter.summary)}
                       </p>
                     </div>
                   </div>
 
                   {chapter.callout && (
-                    <div className="mt-3 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3.5 py-2.5 text-xs leading-relaxed text-[#27272a] dark:border-[#332f2a] dark:bg-[#1a1816] dark:text-[#e4ded6]">
+                    <div className="mt-3 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3.5 py-2.5 text-xs leading-relaxed text-[#69aff5] dark:border-[#303034] dark:bg-[#141416] dark:text-[#e8e7e7]">
                       <div className="flex items-start gap-2">
                         <SparklesIcon className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <span>{renderFormattedText(chapter.callout)}</span>
@@ -338,17 +338,17 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                   )}
 
                   {chapter.safetyRows && chapter.safetyRows.length > 0 && (
-                    <div className="mt-3 overflow-x-auto rounded-xl border border-[#e4e4e7] dark:border-[#332f2a]">
+                    <div className="mt-3 overflow-x-auto rounded-xl border border-[#e8e7e7] dark:border-[#303034]">
                       <table className="w-full border-collapse text-start text-xs">
-                        <thead className="bg-[#f4f4f5] text-[#18181b] dark:bg-[#1a1816] dark:text-[#f5f2ed]">
+                        <thead className="bg-[#f0eff2] text-[#24232b] dark:bg-[#141416] dark:text-[#f6f8fc]">
                           <tr>
-                            <th className="border-b border-[#e4e4e7] px-3 py-2 font-semibold dark:border-[#332f2a]">
+                            <th className="border-b border-[#e8e7e7] px-3 py-2 font-semibold dark:border-[#303034]">
                               {content.labels.capabilityCol}
                             </th>
-                            <th className="border-b border-[#e4e4e7] px-3 py-2 font-semibold whitespace-nowrap dark:border-[#332f2a]">
+                            <th className="border-b border-[#e8e7e7] px-3 py-2 font-semibold whitespace-nowrap dark:border-[#303034]">
                               {content.labels.gateCol}
                             </th>
-                            <th className="border-b border-[#e4e4e7] px-3 py-2 font-semibold dark:border-[#332f2a]">
+                            <th className="border-b border-[#e8e7e7] px-3 py-2 font-semibold dark:border-[#303034]">
                               {content.labels.behaviorCol}
                             </th>
                           </tr>
@@ -357,12 +357,12 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                           {chapter.safetyRows.map((row) => (
                             <tr
                               key={row.capability}
-                              className="odd:bg-[#ffffff] even:bg-[#fafafa] dark:odd:bg-[#23211f] dark:even:bg-[#1e1c1a]"
+                              className="odd:bg-[#ffffff] even:bg-[#f4f6f9] dark:odd:bg-[#19191b] dark:even:bg-[#141416]"
                             >
-                              <td className="border-b border-[#e4e4e7]/70 px-3 py-2 font-medium dark:border-[#332f2a]/70">
+                              <td className="border-b border-[#e8e7e7]/70 px-3 py-2 font-medium dark:border-[#303034]/70">
                                 {renderFormattedText(row.capability)}
                               </td>
-                              <td className="border-b border-[#e4e4e7]/70 px-3 py-2 whitespace-nowrap dark:border-[#332f2a]/70">
+                              <td className="border-b border-[#e8e7e7]/70 px-3 py-2 whitespace-nowrap dark:border-[#303034]/70">
                                 {row.mode === 'auto' ? (
                                   <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
                                     {content.labels.autoBadge}
@@ -374,7 +374,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                                   </span>
                                 )}
                               </td>
-                              <td className="border-b border-[#e4e4e7]/70 px-3 py-2 text-[#52525b] dark:border-[#332f2a]/70 dark:text-[#c7bfb5]">
+                              <td className="border-b border-[#e8e7e7]/70 px-3 py-2 text-[#55545e] dark:border-[#303034]/70 dark:text-[#c9c6d1]">
                                 {renderFormattedText(row.detail)}
                               </td>
                             </tr>
@@ -389,19 +389,19 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                       {chapter.recipes.map((recipe) => (
                         <div
                           key={recipe.title}
-                          className="flex flex-col justify-between rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-3 dark:border-[#332f2a] dark:bg-[#1a1816]"
+                          className="flex flex-col justify-between rounded-xl border border-[#e8e7e7] bg-[#f4f6f9] p-3 dark:border-[#303034] dark:bg-[#141416]"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold">{recipe.title}</span>
-                              <span className="shrink-0 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#71717a] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#9d968d]">
+                              <span className="shrink-0 rounded-full border border-[#e8e7e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#7d7c82] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#9e9e9e]">
                                 {recipe.tag}
                               </span>
                             </div>
-                            <p className="mt-1.5 rounded-lg bg-[#ffffff] p-2 font-mono text-[11px] leading-relaxed text-[#18181b] dark:bg-[#23211f] dark:text-[#ece7df]">
+                            <p className="mt-1.5 rounded-lg bg-[#ffffff] p-2 font-mono text-[11px] leading-relaxed text-[#24232b] dark:bg-[#19191b] dark:text-[#ebe9ee]">
                               {recipe.prompt}
                             </p>
-                            <p className="mt-1.5 text-[11px] leading-relaxed text-[#52525b] dark:text-[#b6afa6]">
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                               {renderFormattedText(recipe.explanation)}
                             </p>
                           </div>
@@ -411,7 +411,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                               type="button"
                               data-slot="guide-try-prompt"
                               onClick={() => onTryPrompt(recipe.prompt)}
-                              className="inline-flex items-center gap-1 rounded-full bg-[#18181b] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#27272a] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#007fff] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#268fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
                             >
                               <span>{content.labels.tryPrompt}</span>
                               <ArrowUpRightIcon className="size-3" />
@@ -425,16 +425,16 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
                   <div className="mt-3 space-y-3">
                     {chapter.sections.map((section) => (
                       <div key={section.heading} className="space-y-1.5">
-                        <h3 className="text-xs font-semibold text-[#18181b] dark:text-[#f5f2ed]">
+                        <h3 className="text-xs font-semibold text-[#24232b] dark:text-[#f6f8fc]">
                           {section.heading}
                         </h3>
                         {section.body && (
-                          <p className="text-xs leading-relaxed text-[#52525b] dark:text-[#c7bfb5]">
+                          <p className="text-xs leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                             {renderFormattedText(section.body)}
                           </p>
                         )}
                         {section.bullets && section.bullets.length > 0 && (
-                          <ul className="list-inside list-disc space-y-1 text-xs leading-relaxed text-[#52525b] dark:text-[#c7bfb5]">
+                          <ul className="list-inside list-disc space-y-1 text-xs leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                             {section.bullets.map((bullet, bIdx) => (
                               <li key={bIdx}>{renderFormattedText(bullet)}</li>
                             ))}
@@ -447,7 +447,7 @@ export const HitchhikersGuidePage: FC<HitchhikersGuidePageProps> = ({ onClose, o
               ))
             )}
 
-            <footer className="pb-2 text-center text-[11px] text-[#71717a] dark:text-[#9d968d]">
+            <footer className="pb-2 text-center text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">
               {content.labels.footerNote}
             </footer>
           </div>

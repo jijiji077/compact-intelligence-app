@@ -248,7 +248,7 @@ function createDefaultToolConfigs(): Record<ToolName, ToolRuntimeConfig> {
 
 export function createDefaultSettings(): RuntimeSettingsState {
   return {
-    theme: 'light',
+    theme: 'dark',
     developerMode: false,
     defaultThinking: false,
     temperature: 0.1,

@@ -24,8 +24,33 @@ import {
 import { cn } from "@/lib/utils";
 import { registerBackDismissHandler } from "@/lib/platform/bridge";
 import { useAuiState } from "@assistant-ui/react";
-import { MenuIcon, PanelLeftIcon } from "lucide-react";
-import { useCallback, useEffect, useState, type FC, type MouseEvent, type ReactNode } from "react";
+import { MenuIcon, PanelLeftIcon, XIcon } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FC, type MouseEvent, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
+
+type SidebarGesture = {
+  mode: "open" | "close";
+  startX: number;
+  startY: number;
+  startTime: number;
+  startOffset: number;
+  deltaX: number;
+  dragging: boolean;
+};
+
+const isSidebarGestureIgnored = (target: EventTarget | null) =>
+  target instanceof Element &&
+  (Boolean(
+    target.closest(
+      "button, a, input, textarea, select, [contenteditable='true'], [role='slider'], [data-no-sidebar-swipe], [data-horizontal-scroll]",
+    ),
+  ) || Boolean(window.getSelection()?.toString()));
+
+const getSidebarGestureNodes = () => ({
+  popup: document.querySelector<HTMLElement>(
+    '[data-slot="sheet-content"][data-side="left"]',
+  ),
+  overlay: document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]'),
+});
 
 type CloneThreadShellProps = {
   children: ReactNode;
@@ -57,6 +82,8 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
   const [internalCollapsed, setInternalCollapsed] = useState(true);
   const [internalMobileOpen, setInternalMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const sidebarGestureRef = useRef<SidebarGesture | null>(null);
+  const settledGestureRef = useRef<SidebarGesture | null>(null);
   const hasThreads = useAuiState((s) => s.threads.threadIds.length > 0);
 
   const collapsedControlled = collapsed !== undefined;
@@ -76,6 +103,151 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
     },
     [mobileControlled, onMobileSidebarOpenChange],
   );
+
+  const trackSidebarGesture = (gesture: SidebarGesture, deltaX: number) => {
+    const { popup, overlay } = getSidebarGestureNodes();
+    if (!popup) return;
+
+    const width = popup.offsetWidth || window.innerWidth * 0.75;
+    const offset = Math.max(
+      -width,
+      Math.min(0, gesture.startOffset + deltaX),
+    );
+    const progress = Math.max(0, Math.min(1, (offset + width) / width));
+
+    // Write only to the two surfaces being dragged; avoid React renders per touch move.
+    popup.style.transition = "none";
+    popup.style.willChange = "translate";
+    popup.style.translate = `${offset}px 0px`;
+    if (overlay) {
+      overlay.style.transition = "none";
+      overlay.style.opacity = String(progress);
+    }
+  };
+
+  const settleSidebarGesture = (
+    gesture: SidebarGesture,
+    open: boolean,
+  ) => {
+    const { popup, overlay } = getSidebarGestureNodes();
+    if (popup) {
+      // Freeze at the current compositor position, then let the sheet's CSS transition
+      // retarget to its open or closed state on the next frame.
+      popup.style.translate = getComputedStyle(popup).translate;
+      popup.style.transition = "";
+    }
+    if (overlay) {
+      overlay.style.opacity = getComputedStyle(overlay).opacity;
+      overlay.style.transition = "";
+    }
+
+    sidebarGestureRef.current = null;
+    settledGestureRef.current = gesture;
+    setMobileOpen(open);
+    requestAnimationFrame(() => {
+      if (settledGestureRef.current !== gesture || sidebarGestureRef.current) return;
+      const nodes = getSidebarGestureNodes();
+      if (nodes.popup) {
+        nodes.popup.style.translate = "";
+        nodes.popup.style.transition = "";
+        nodes.popup.style.willChange = "";
+      }
+      if (nodes.overlay) {
+        nodes.overlay.style.opacity = "";
+        nodes.overlay.style.transition = "";
+      }
+      settledGestureRef.current = null;
+    });
+  };
+
+  const beginSidebarGesture = (
+    event: ReactTouchEvent<HTMLDivElement>,
+    mode: SidebarGesture["mode"],
+  ) => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    if (mode === "open" && document.querySelector('[data-ci-keyboard-open="true"]')) return;
+    const touch = event.touches[0];
+    if (!touch || isSidebarGestureIgnored(event.target)) return;
+    // Leave Android's system Back edge untouched; gestures can start anywhere beyond it.
+    if (mode === "open" && touch.clientX < 44) return;
+
+    settledGestureRef.current = null;
+    const { popup } = getSidebarGestureNodes();
+    const width = popup?.offsetWidth || window.innerWidth * 0.75;
+    const computedOffset = popup
+      ? Number.parseFloat(getComputedStyle(popup).translate)
+      : Number.NaN;
+    const startOffset = Number.isFinite(computedOffset)
+      ? computedOffset
+      : mode === "open"
+        ? -width
+        : 0;
+
+    sidebarGestureRef.current = {
+      mode,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: performance.now(),
+      startOffset,
+      deltaX: 0,
+      dragging: false,
+    };
+  };
+
+  const moveSidebarGesture = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const gesture = sidebarGestureRef.current;
+    const touch = event.touches[0];
+    if (!gesture || !touch) return;
+
+    const deltaX = touch.clientX - gesture.startX;
+    const deltaY = Math.abs(touch.clientY - gesture.startY);
+    if (!gesture.dragging) {
+      if (Math.abs(deltaX) < 8 && deltaY < 8) return;
+      if (deltaY > Math.abs(deltaX) * 1.25) {
+        sidebarGestureRef.current = null;
+        return;
+      }
+      if ((gesture.mode === "open" && deltaX <= 0) || (gesture.mode === "close" && deltaX >= 0)) {
+        sidebarGestureRef.current = null;
+        return;
+      }
+      gesture.dragging = true;
+      if (gesture.mode === "open") setMobileOpen(true);
+    }
+
+    gesture.deltaX = deltaX;
+    trackSidebarGesture(gesture, deltaX);
+  };
+
+  const endSidebarGesture = (cancelled = false) => {
+    const gesture = sidebarGestureRef.current;
+    if (!gesture) return;
+    if (!gesture.dragging) {
+      sidebarGestureRef.current = null;
+      return;
+    }
+
+    const elapsed = Math.max(1, performance.now() - gesture.startTime);
+    const velocity = gesture.deltaX / elapsed;
+    const { popup } = getSidebarGestureNodes();
+    const width = popup?.offsetWidth || window.innerWidth * 0.75;
+    const moved = Math.abs(gesture.deltaX);
+    const enough = !cancelled && moved > 24 &&
+      (moved >= width * 0.4 || Math.abs(velocity) >= 0.5);
+    const open = cancelled
+      ? gesture.mode === "close"
+      : gesture.mode === "open"
+        ? enough
+        : !enough;
+    settleSidebarGesture(gesture, open);
+  };
+
+  useLayoutEffect(() => {
+    const gesture = sidebarGestureRef.current;
+    if (mobileOpen && gesture?.mode === "open" && gesture.dragging) {
+      trackSidebarGesture(gesture, gesture.deltaX);
+    }
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -101,25 +273,31 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
   const newThread = (
     <ThreadListNew
       className={cn(
-        "overflow-hidden transition-all duration-200",
+        "overflow-hidden transition-[width,gap,padding] duration-200 ease-out",
         sidebarCollapsed
           ? "w-8 gap-0 px-2 has-[>svg]:px-2"
           : "w-full gap-2 px-2.5 has-[>svg]:px-2.5",
       )}
       labelClassName={cn(
-        "overflow-hidden transition-all duration-200",
+        "overflow-hidden transition-[max-width,opacity] duration-200 ease-out",
         sidebarCollapsed ? "max-w-0 opacity-0" : "max-w-24 opacity-100",
       )}
     />
   );
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden">
+    <div
+      className="relative flex h-full w-full overflow-hidden"
+      onTouchStart={(event) => beginSidebarGesture(event, "open")}
+      onTouchMove={moveSidebarGesture}
+      onTouchEnd={() => endSidebarGesture()}
+      onTouchCancel={() => endSidebarGesture(true)}
+    >
       <aside
         className={cn(
-          "bg-muted/30 hidden h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200 md:flex",
+          "ci-glass-rail bg-muted/30 hidden h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200 md:flex",
           railClassName,
-          sidebarCollapsed ? "w-12" : "w-65",
+          sidebarCollapsed ? "w-12" : "w-[18rem]",
         )}
       >
         <div className="flex min-h-12 shrink-0 items-center overflow-hidden px-2 pt-[var(--ci-safe-top)]">
@@ -147,7 +325,7 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
             "relative flex-1 transition-[padding,width] duration-200",
             sidebarCollapsed
               ? "w-12 overflow-hidden px-2 pt-1"
-              : "w-65 overflow-y-auto p-3",
+              : "w-[18rem] overflow-y-auto p-3",
           )}
         >
           {wrapNewThreadTooltip ? (
@@ -202,7 +380,7 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="bg-background/70 size-8"
+          className="bg-background/70 size-11"
                 >
                   <MenuIcon className="size-4" />
                   <span className="sr-only">Open chat history</span>
@@ -213,19 +391,43 @@ export const CloneThreadShell: FC<CloneThreadShellProps> = ({
         )}
         <SheetContent
           side="left"
-          className="flex flex-col p-0 pt-[var(--ci-safe-top)] pb-[var(--ci-safe-bottom)]"
+          showCloseButton={false}
+          className="ci-glass-rail flex flex-col p-0 pt-[var(--ci-safe-top)] pb-[var(--ci-safe-bottom)] data-[side=left]:w-[84vw] data-[side=left]:sm:max-w-md"
+          onTouchStart={(event) => {
+            // A gesture that starts on the drawer belongs to the drawer. Letting this
+            // bubble to the chat surface reclassifies a close swipe as an open swipe.
+            event.stopPropagation();
+            beginSidebarGesture(event, "close");
+          }}
+          onTouchMove={moveSidebarGesture}
+          onTouchEnd={() => endSidebarGesture()}
+          onTouchCancel={() => endSidebarGesture(true)}
         >
-          <SheetTitle className="flex h-12 shrink-0 items-center px-4 text-sm font-medium">
-            {sheetTitle ?? "Chats"}
-          </SheetTitle>
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-4">
+            <SheetTitle className="min-w-0 truncate text-sm font-medium">
+              {sheetTitle ?? "Chats"}
+            </SheetTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close chat history"
+              onClick={(event) => {
+                event.stopPropagation();
+                setMobileOpen(false);
+              }}
+            >
+              <XIcon className="size-4" />
+            </Button>
+          </div>
           <div
-            className="relative flex-1 overflow-y-auto p-3"
+            className="relative flex-1 overflow-y-auto p-4"
             onClick={closeMobileSidebarAfterNavigation}
           >
             <ThreadList />
           </div>
           {sidebarFooter && (
-            <div className="mt-auto shrink-0 border-t p-3">
+            <div className="mt-auto shrink-0 border-t px-4 py-3">
               {sidebarFooter(false, () => setMobileOpen(false))}
             </div>
           )}

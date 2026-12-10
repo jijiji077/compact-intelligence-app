@@ -232,32 +232,32 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
     return (
       <div
         data-slot="tool-status-pending"
-        className="my-2.5 rounded-2xl border border-[#e4e4e7] bg-[#ffffff] px-3.5 py-3 text-xs text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#ece7df]"
+        className="ci-glass-card my-2.5 rounded-2xl border border-[#e8e7e7] bg-[#ffffff] px-3.5 py-3 text-xs text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#ebe9ee]"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium">{headerLabel}</span>
-          <span className="rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[11px] text-[#71717a] dark:border-[#38332e] dark:text-[#9d968d]">
+          <span className="rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[11px] text-[#7d7c82] dark:border-[#343438] dark:text-[#9e9e9e]">
             Pending approval
           </span>
         </div>
 
         {isUpi ? (
-          <div className="mt-2 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2.5 text-[#18181b] dark:border-[#332f2a] dark:bg-[#1d1b19] dark:text-[#f1ede7]">
+          <div className="mt-2 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2.5 text-[#24232b] dark:border-[#303034] dark:bg-[#141416] dark:text-[#ebe9ee]">
             <div className="text-base font-semibold tabular-nums">{upiAmountLabel}</div>
             {upiRecipient && (
-              <div className="mt-0.5 font-mono text-[11px] text-[#3f3f46] dark:text-[#ece7df]">
+              <div className="mt-0.5 font-mono text-[11px] text-[#596b7e] dark:text-[#ebe9ee]">
                 To: {upiRecipient}
               </div>
             )}
-            <div className="mt-0.5 text-xs text-[#52525b] dark:text-[#c7bfb5]">{upiNoteLabel}</div>
+            <div className="mt-0.5 text-xs text-[#55545e] dark:text-[#c9c6d1]">{upiNoteLabel}</div>
           </div>
         ) : isCalCreateOrUpdate ? (
-          <div className="mt-2 space-y-0.5 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2.5 text-[#18181b] dark:border-[#332f2a] dark:bg-[#1d1b19] dark:text-[#f1ede7]">
+          <div className="mt-2 space-y-0.5 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2.5 text-[#24232b] dark:border-[#303034] dark:bg-[#141416] dark:text-[#ebe9ee]">
             <div className="text-sm font-semibold">
               {String(cArgs.title ?? (act === 'update' ? 'Update Event' : 'New Event'))}
             </div>
             {(cArgs.when ?? cArgs.start_iso) !== undefined && (
-              <div className="text-xs text-[#52525b] dark:text-[#c7bfb5]">
+              <div className="text-xs text-[#55545e] dark:text-[#c9c6d1]">
                 {formatCalPreview(cArgs.when ?? cArgs.start_iso)}
                 {typeof cArgs.location === 'string' && cArgs.location.trim()
                   ? ` · ${cArgs.location.trim()}`
@@ -265,7 +265,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               </div>
             )}
             {typeof cArgs.eventId === 'string' && cArgs.eventId && (
-              <div className="font-mono text-[10px] text-[#71717a] dark:text-[#9d968d]">
+              <div className="font-mono text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                 Event ID: {cArgs.eventId}
               </div>
             )}
@@ -276,20 +276,20 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
             <span className="font-mono font-semibold">{String(cArgs.eventId ?? '')}</span>
           </div>
         ) : isGmailDraft ? (
-          <div className="mt-2 space-y-1 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2.5 text-[#18181b] dark:border-[#332f2a] dark:bg-[#1d1b19] dark:text-[#f1ede7]">
+          <div className="mt-2 space-y-1 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2.5 text-[#24232b] dark:border-[#303034] dark:bg-[#141416] dark:text-[#ebe9ee]">
             {typeof cArgs.to === 'string' && cArgs.to.trim() && (
-              <div className="font-mono text-[11px] text-[#52525b] dark:text-[#c7bfb5]">
+              <div className="font-mono text-[11px] text-[#55545e] dark:text-[#c9c6d1]">
                 To: {cArgs.to.trim()}
               </div>
             )}
             <div className="font-medium">{String(cArgs.subject ?? 'Follow-up')}</div>
-            <div className="text-xs whitespace-pre-wrap text-[#3f3f46] dark:text-[#d4ccc2]">
+            <div className="text-xs whitespace-pre-wrap text-[#596b7e] dark:text-[#c9c6d1]">
               {String(cArgs.body ?? '')}
             </div>
           </div>
         ) : (
           <div
-            className={`mt-2 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2 text-[#18181b] dark:border-[#332f2a] dark:bg-[#1d1b19] dark:text-[#f1ede7] ${!isWhatsApp && !isMaps ? 'font-mono text-[11px] whitespace-pre-wrap' : ''
+            className={`mt-2 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 text-[#24232b] dark:border-[#303034] dark:bg-[#141416] dark:text-[#ebe9ee] ${!isWhatsApp && !isMaps ? 'font-mono text-[11px] whitespace-pre-wrap' : ''
               }`}
           >
             {isWhatsApp && typeof cArgs.message === 'string'
@@ -306,14 +306,14 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
           <button
             type="button"
             onClick={handleCancel}
-            className="rounded-full px-3 py-1 text-xs text-[#71717a] transition-colors hover:bg-[#f4f4f5] dark:text-[#9d968d] dark:hover:bg-[#2b2825]"
+            className="rounded-full px-3 py-1 text-xs text-[#7d7c82] transition-colors hover:bg-[#f0eff2] dark:text-[#9e9e9e] dark:hover:bg-[#25232c]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => void handleConfirm()}
-            className="rounded-full bg-[#18181b] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#27272a] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
+            className="rounded-full bg-[#007fff] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#268fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
           >
             {confirmButtonLabel}
           </button>
@@ -341,7 +341,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
     return (
       <div
         data-slot="tool-status-running"
-        className="my-2 flex items-center gap-2 rounded-2xl border border-[#e4e4e7] bg-[#ffffff] px-3.5 py-2 text-xs text-[#52525b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#a59f96]"
+        className="ci-glass my-2 flex items-center gap-2 rounded-2xl border border-[#e8e7e7] bg-[#ffffff] px-3.5 py-2 text-xs text-[#55545e] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#b4bfce]"
       >
         <Loader2Icon className="size-3.5 animate-spin" />
         <span className="tabular-nums">{runningLabel}</span>
@@ -417,7 +417,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
   return (
     <div
       data-slot="tool-status-complete"
-      className="my-2 rounded-2xl border border-[#e4e4e7] bg-[#ffffff] px-3.5 py-2 text-xs text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#ece7df]"
+      className="ci-glass-card my-2 rounded-2xl border border-[#e8e7e7] bg-[#ffffff] px-3.5 py-2 text-xs text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#ebe9ee]"
     >
       <div className="flex items-center justify-between gap-2">
         <button
@@ -426,17 +426,17 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
         >
           {expanded ? (
-            <ChevronDownIcon className="size-3.5 shrink-0 text-[#71717a] dark:text-[#9d968d]" />
+            <ChevronDownIcon className="size-3.5 shrink-0 text-[#7d7c82] dark:text-[#9e9e9e]" />
           ) : (
-            <ChevronRightIcon className="size-3.5 shrink-0 text-[#71717a] dark:text-[#9d968d]" />
+            <ChevronRightIcon className="size-3.5 shrink-0 text-[#7d7c82] dark:text-[#9e9e9e]" />
           )}
           {result?.ok === false || liveTimer?.status === 'cancelled' ? (
-            <XIcon className="size-3 shrink-0 text-[#71717a] dark:text-[#9d968d]" />
+            <XIcon className="size-3 shrink-0 text-[#7d7c82] dark:text-[#9e9e9e]" />
           ) : (
-            <CheckIcon className="size-3 shrink-0 text-[#52525b] dark:text-[#a59f96]" />
+            <CheckIcon className="size-3 shrink-0 text-[#55545e] dark:text-[#b4bfce]" />
           )}
           <span className="font-medium">{displayTitle}</span>
-          <span className="truncate tabular-nums text-[#71717a] dark:text-[#9d968d]">
+          <span className="truncate tabular-nums text-[#7d7c82] dark:text-[#9e9e9e]">
             · {summaryStatus}
           </span>
         </button>
@@ -446,7 +446,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
             <button
               type="button"
               onClick={() => workspaceStore.requestOpenDrawer(workspacePath, 'files')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#e4e4e7] px-2.5 py-0.5 text-[11px] font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] dark:border-[#38332e] dark:text-[#ece7df] dark:hover:bg-[#2b2825]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#e8e7e7] px-2.5 py-0.5 text-[11px] font-medium text-[#24232b] transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:text-[#ebe9ee] dark:hover:bg-[#25232c]"
             >
               <FolderKanbanIcon className="size-3" />
               {workspacePath
@@ -461,7 +461,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
             <button
               type="button"
               onClick={() => timerStore.cancel(liveTimer.timerId)}
-              className="rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[11px] text-[#71717a] transition-colors hover:bg-[#f4f4f5] dark:border-[#38332e] dark:text-[#9d968d] dark:hover:bg-[#2b2825]"
+              className="rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[11px] text-[#7d7c82] transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:text-[#9e9e9e] dark:hover:bg-[#25232c]"
             >
               Stop
             </button>
@@ -471,13 +471,13 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               href={result.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[11px] text-[#18181b] hover:bg-[#f4f4f5] dark:border-[#38332e] dark:text-[#ece7df] dark:hover:bg-[#2b2825]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[11px] text-[#24232b] hover:bg-[#f0eff2] dark:border-[#343438] dark:text-[#ebe9ee] dark:hover:bg-[#25232c]"
             >
               Open <ExternalLinkIcon className="size-3" />
             </a>
           )}
           {durationLabel && (
-            <span className="tabular-nums text-[#71717a] dark:text-[#9d968d]">
+            <span className="tabular-nums text-[#7d7c82] dark:text-[#9e9e9e]">
               {durationLabel}
             </span>
           )}
@@ -485,16 +485,16 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
       </div>
 
       {expanded && (
-        <div className="mt-2 space-y-2 border-t border-[#e4e4e7] pt-2 font-mono text-[11px] text-[#52525b] dark:border-[#332f2a] dark:text-[#a59f96]">
+        <div className="mt-2 space-y-2 border-t border-[#e8e7e7] pt-2 font-mono text-[11px] text-[#55545e] dark:border-[#303034] dark:text-[#b4bfce]">
           {Array.isArray(result?.events) ? (
             <div className="space-y-1 font-sans">
               {result.events.length === 0 ? (
-                <p className="text-[11px] text-[#71717a] dark:text-[#9d968d]">No events in this range.</p>
+                <p className="text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">No events in this range.</p>
               ) : (
                 result.events.map((ev) => (
-                  <div key={ev.id} className="rounded-lg bg-[#f4f4f5] px-2.5 py-1.5 dark:bg-[#1a1816]">
-                    <div className="font-medium text-[#18181b] dark:text-[#f5f2ed]">{ev.title}</div>
-                    <div className="text-[11px] text-[#52525b] dark:text-[#b6afa6]">
+                  <div key={ev.id} className="rounded-lg bg-[#f0eff2] px-2.5 py-1.5 dark:bg-[#141416]">
+                    <div className="font-medium text-[#24232b] dark:text-[#f6f8fc]">{ev.title}</div>
+                    <div className="text-[11px] text-[#55545e] dark:text-[#c9c6d1]">
                       {ev.whenLabel}
                       {ev.location ? ` · ${ev.location}` : ''}
                     </div>
@@ -507,7 +507,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               {result.freeSlots.map((slot) => (
                 <span
                   key={slot}
-                  className="rounded-full bg-[#f4f4f5] px-2.5 py-0.5 text-[11px] text-[#18181b] dark:bg-[#1a1816] dark:text-[#f5f2ed]"
+                  className="rounded-full bg-[#f0eff2] px-2.5 py-0.5 text-[11px] text-[#24232b] dark:bg-[#141416] dark:text-[#f6f8fc]"
                 >
                   {slot}
                 </span>
@@ -516,24 +516,24 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
           ) : Array.isArray(result?.messages) ? (
             <div className="space-y-1.5 font-sans">
               {result.messages.map((m) => (
-                <div key={m.id} className="rounded-lg bg-[#f4f4f5] p-2 dark:bg-[#1a1816]">
-                  <div className="font-medium text-[#18181b] dark:text-[#f5f2ed]">{m.subject}</div>
-                  <div className="text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                <div key={m.id} className="rounded-lg bg-[#f0eff2] p-2 dark:bg-[#141416]">
+                  <div className="font-medium text-[#24232b] dark:text-[#f6f8fc]">{m.subject}</div>
+                  <div className="text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                     {m.from} · {m.date}
                   </div>
                   {m.snippet && (
-                    <p className="mt-0.5 text-[11px] text-[#52525b] dark:text-[#b6afa6]">{m.snippet}</p>
+                    <p className="mt-0.5 text-[11px] text-[#55545e] dark:text-[#c9c6d1]">{m.snippet}</p>
                   )}
                 </div>
               ))}
             </div>
           ) : result?.body ? (
             <div className="space-y-1 font-sans">
-              <div className="font-medium text-[#18181b] dark:text-[#f5f2ed]">{result.subject}</div>
-              <div className="text-[10px] text-[#71717a] dark:text-[#9d968d]">
+              <div className="font-medium text-[#24232b] dark:text-[#f6f8fc]">{result.subject}</div>
+              <div className="text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                 {result.from} · {result.date}
               </div>
-              <pre className="max-h-56 overflow-y-auto rounded-lg bg-[#f4f4f5] p-2 font-sans text-[11px] leading-relaxed whitespace-pre-wrap dark:bg-[#1a1816]">
+              <pre className="max-h-56 overflow-y-auto rounded-lg bg-[#f0eff2] p-2 font-sans text-[11px] leading-relaxed whitespace-pre-wrap dark:bg-[#141416]">
                 {result.body}
               </pre>
             </div>
@@ -542,7 +542,7 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               {result.tasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center gap-2 rounded-lg bg-[#f4f4f5] px-2.5 py-1 dark:bg-[#1a1816]"
+                  className="flex items-center gap-2 rounded-lg bg-[#f0eff2] px-2.5 py-1 dark:bg-[#141416]"
                 >
                   <CheckCircle2Icon
                     className={`size-3.5 shrink-0 ${t.status === 'completed' ? 'opacity-100' : 'opacity-30'
@@ -557,53 +557,53 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
           ) : Array.isArray(result?.matches) && toolName === 'discover_tools' ? (
             <div className="space-y-1 font-sans">
               {result.matches.map((m) => (
-                <div key={`${m.service}.${m.action}`} className="rounded-lg bg-[#f4f4f5] p-2 dark:bg-[#1a1816]">
-                  <span className="font-mono font-medium text-[#18181b] dark:text-[#f5f2ed]">
+                <div key={`${m.service}.${m.action}`} className="rounded-lg bg-[#f0eff2] p-2 dark:bg-[#141416]">
+                  <span className="font-mono font-medium text-[#24232b] dark:text-[#f6f8fc]">
                     {m.service}.{m.action}
                   </span>
-                  <span className="ml-1.5 font-mono text-[10px] text-[#71717a]">{m.argsSpec}</span>
-                  <p className="mt-0.5 text-[11px] text-[#52525b] dark:text-[#b6afa6]">{m.summary}</p>
+                  <span className="ml-1.5 font-mono text-[10px] text-[#7d7c82]">{m.argsSpec}</span>
+                  <p className="mt-0.5 text-[11px] text-[#55545e] dark:text-[#c9c6d1]">{m.summary}</p>
                 </div>
               ))}
             </div>
           ) : toolName === 'calculate' && result?.formatted ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f4f4f5] p-2 dark:bg-[#1a1816]">
-              <span className="text-[#52525b] dark:text-[#b6afa6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f0eff2] p-2 dark:bg-[#141416]">
+              <span className="text-[#55545e] dark:text-[#c9c6d1]">
                 {result.expression ?? String(args.expression ?? '')}
               </span>
-              <span className="font-semibold text-[#18181b] dark:text-[#f5f2ed]">
+              <span className="font-semibold text-[#24232b] dark:text-[#f6f8fc]">
                 = {result.formatted}
               </span>
             </div>
           ) : workspacePath && result?.content ? (
             <div className="space-y-1.5 font-sans">
-              <div className="font-mono text-[11px] font-medium text-[#18181b] dark:text-[#f5f2ed]">
+              <div className="font-mono text-[11px] font-medium text-[#24232b] dark:text-[#f6f8fc]">
                 {workspacePath}
               </div>
-              <pre className="max-h-48 overflow-y-auto rounded-lg bg-[#f4f4f5] p-2 font-mono text-[11px] whitespace-pre-wrap dark:bg-[#1a1816]">
+              <pre className="max-h-48 overflow-y-auto rounded-lg bg-[#f0eff2] p-2 font-mono text-[11px] whitespace-pre-wrap dark:bg-[#141416]">
                 {result.content}
               </pre>
             </div>
           ) : Array.isArray(result?.results) ? (
             <>
               {result.answer && (
-                <div className="rounded-lg bg-[#f4f4f5] p-2 font-sans text-xs leading-relaxed text-[#18181b] dark:bg-[#1a1816] dark:text-[#ece7df]">
+                <div className="rounded-lg bg-[#f0eff2] p-2 font-sans text-xs leading-relaxed text-[#24232b] dark:bg-[#141416] dark:text-[#ebe9ee]">
                   {result.answer}
                 </div>
               )}
               <div className="space-y-1.5 font-sans">
                 {result.results.map((item, idx) => (
-                  <div key={`${item.url}-${idx}`} className="rounded-lg bg-[#f4f4f5] p-2 dark:bg-[#1a1816]">
+                  <div key={`${item.url}-${idx}`} className="rounded-lg bg-[#f0eff2] p-2 dark:bg-[#141416]">
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[#18181b] underline-offset-2 hover:underline dark:text-[#f5f2ed]"
+                      className="font-medium text-[#24232b] underline-offset-2 hover:underline dark:text-[#f6f8fc]"
                     >
                       [{idx + 1}] {item.title || item.url}
                     </a>
                     {item.snippet && (
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#52525b] dark:text-[#b6afa6]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                         {item.snippet}
                       </p>
                     )}
@@ -612,17 +612,17 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               </div>
             </>
           ) : result?.content ? (
-            <div className="rounded-lg bg-[#f4f4f5] p-2 font-sans text-[11px] leading-relaxed text-[#18181b] dark:bg-[#1a1816] dark:text-[#ece7df]">
+            <div className="rounded-lg bg-[#f0eff2] p-2 font-sans text-[11px] leading-relaxed text-[#24232b] dark:bg-[#141416] dark:text-[#ebe9ee]">
               {result.content}
             </div>
           ) : result?.current ? (
             <div className="space-y-1.5 font-sans">
               {result.location && (
-                <div className="text-xs font-medium text-[#18181b] dark:text-[#f5f2ed]">
+                <div className="text-xs font-medium text-[#24232b] dark:text-[#f6f8fc]">
                   {result.location}
                 </div>
               )}
-              <div className="rounded-lg bg-[#f4f4f5] p-2 text-[11px] text-[#18181b] dark:bg-[#1a1816] dark:text-[#ece7df]">
+              <div className="rounded-lg bg-[#f0eff2] p-2 text-[11px] text-[#24232b] dark:bg-[#141416] dark:text-[#ebe9ee]">
                 <span className="font-semibold">{result.current.tempC ?? '--'}°C</span> ·{' '}
                 {result.current.cond ?? 'Unknown'} · Feels {result.current.feelsC ?? '--'}°C ·
                 Humidity {result.current.humidityPct ?? '--'}% · Wind {result.current.windKmh ?? '--'}{' '}
@@ -631,9 +631,9 @@ export const ToolCallStatus: FC<ToolCallMessagePartProps<Record<string, unknown>
               {Array.isArray(result.forecast) && result.forecast.length > 0 && (
                 <div className="grid grid-cols-3 gap-1.5">
                   {result.forecast.map((day) => (
-                    <div key={day.date} className="rounded-lg bg-[#f4f4f5] px-2 py-1 text-[10px] dark:bg-[#1a1816]">
-                      <div className="font-medium text-[#18181b] dark:text-[#f5f2ed]">{day.date}</div>
-                      <div className="text-[#52525b] dark:text-[#b6afa6]">
+                    <div key={day.date} className="rounded-lg bg-[#f0eff2] px-2 py-1 text-[10px] dark:bg-[#141416]">
+                      <div className="font-medium text-[#24232b] dark:text-[#f6f8fc]">{day.date}</div>
+                      <div className="text-[#55545e] dark:text-[#c9c6d1]">
                         {day.minC ?? '--'}°–{day.maxC ?? '--'}°C · {day.rainPct ?? 0}%
                       </div>
                     </div>

@@ -18,10 +18,13 @@ import {
   type ReasoningMessagePartComponent,
 } from "@assistant-ui/react";
 import {
+  ArrowDownIcon,
   ArrowRight,
   AudioLines,
   BookOpenIcon,
   BrainIcon,
+  BotIcon,
+  BookmarkIcon,
   CalendarPlusIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -40,8 +43,11 @@ import {
   Plus,
   RefreshCwIcon,
   SettingsIcon,
+  SlidersHorizontalIcon,
   Square,
   SunIcon,
+  UserRoundIcon,
+  HouseIcon,
   Volume2Icon,
   XIcon,
 } from "lucide-react";
@@ -61,6 +67,7 @@ import {
   type AssistantPhase,
 } from "@/components/assistant-ui/elements/thinking-indicator";
 import { WorkspaceDrawer } from "@/components/WorkspaceDrawer";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { connectorStore, useConnectorStore } from "@/lib/connectors/connectorStore";
 import { settingsStore, useSettingsStore } from "@/lib/settingsStore";
 import { useTelemetryStore, type TelemetryState } from "@/lib/telemetryStore";
@@ -88,13 +95,13 @@ export interface CompactWorkspaceProps {
 }
 
 const composerPrimaryActionClassName =
-  "absolute inset-0 flex items-center justify-center rounded-full transition-all duration-200 ease-out";
+  "absolute inset-0 flex items-center justify-center rounded-full transition-[background-color,border-color,box-shadow,transform,opacity] duration-150 ease-[var(--ci-ease-out)] active:scale-[0.97] motion-reduce:active:scale-100";
 
 const composerPrimaryActionColorsClassName =
-  "bg-[#18181b] text-white hover:bg-[#27272a] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white";
+  "bg-[#007fff] text-white hover:bg-[#268fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]";
 
 const messageActionClassName =
-  "flex size-8 items-center justify-center rounded-full text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:bg-[#2a2724] dark:hover:text-[#f5f2ed]";
+  "flex size-8 items-center justify-center rounded-full text-[#7d7c82] transition-[background-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.97] hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] motion-reduce:active:scale-100";
 
 const GENERAL_GREETINGS = [
   "What can I help you think through?",
@@ -133,7 +140,7 @@ const SidebarBrand: FC = () => (
       alt=""
       className="size-4.5 shrink-0 object-contain"
     />
-    <span className="font-display truncate text-[15px] font-semibold tracking-[-0.025em] text-[#18181b] dark:text-[#f5f2ed]">
+    <span className="font-display truncate text-[15px] font-semibold tracking-[-0.025em] text-[#24232b] dark:text-[#f6f8fc]">
       Compact Intelligence
     </span>
   </span>
@@ -154,7 +161,7 @@ const HeaderThemeToggle: FC = () => {
       onClick={() => settingsStore.setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="flex size-7 items-center justify-center rounded-full border border-[#e4e4e7] bg-[#ffffff] text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e8e7e7] bg-[#ffffff] text-[#55545e] transition-colors hover:bg-[#f0eff2] hover:text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] sm:size-7"
     >
       {isDark ? <SunIcon className="size-3.5" /> : <MoonIcon className="size-3.5" />}
     </button>
@@ -183,6 +190,7 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
   const workspace = useWorkspaceStore();
   useConnectorStore();
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<"files" | "connections">("files");
   const aui = useAui();
 
@@ -206,14 +214,14 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
   if (import.meta.env.VITE_APP_VARIANT === 'simple') {
     return (
       <CloneThreadShell
-        railClassName="border-[#e4e4e7] bg-[#f4f4f5] dark:border-[#332F2A] dark:bg-[#1D1B19]"
+        railClassName="border-[#e8e7e7] bg-[#f0eff2] dark:border-[#303034] dark:bg-[#141416]"
         headerContent={<SidebarBrand />}
         sheetTitle={<SidebarBrand />}
         sidebarFooter={sidebarFooter}
       >
         <ThreadPrimitive.Root
-          className="flex h-full min-w-0 flex-1 flex-col bg-[#ffffff] text-[#18181b] dark:bg-[#171615] dark:text-[#f5f2ed]"
-          style={{ ["--thread-max-width" as string]: "40rem" }}
+          className="ci-chat-surface flex h-full min-w-0 flex-1 flex-col bg-[#ffffff] text-[#24232b] dark:bg-[#0f0f10] dark:text-[#f6f8fc]"
+          style={{ ["--thread-max-width" as string]: "var(--ci-thread-max-width)" }}
         >
           {error && (
             <div role="alert" className="mx-4 mt-3 flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
@@ -223,38 +231,35 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
           )}
 
           <AuiIf condition={(s) => s.thread.isEmpty}>
-            <div className="flex grow flex-col px-4 pb-[calc(1rem+var(--ci-safe-bottom))]">
-              <div className="flex grow items-center justify-center">
-                <GreetingWordmark />
-              </div>
-              <div className="mx-auto w-full max-w-(--thread-max-width)">
-                <LocalModelBanner />
-                <RagStatusPanel
-                  ragState={ragState}
-                  onApproveDownload={onApproveRagDownload}
-                  onCancelPending={onCancelRagPending}
-                  onRetryCache={onRetryRagCache}
-                  onRemovePdf={onRemoveRagPdf}
-                />
-                <Composer
-                  placeholder="Ask anything..."
-                  selectedModel={selectedModel}
-                  onModelChange={onModelChange}
-                  thinkingEnabled={thinkingEnabled}
-                  onToggleThinking={onToggleThinking}
-                  onOpenSettings={onOpenSettings}
-                />
-              </div>
-            </div>
+            <SimpleEmptyState
+              selectedModel={selectedModel}
+              onModelChange={onModelChange}
+              thinkingEnabled={thinkingEnabled}
+              onToggleThinking={onToggleThinking}
+              ragState={ragState}
+              onApproveRagDownload={onApproveRagDownload}
+              onCancelRagPending={onCancelRagPending}
+              onRetryRagCache={onRetryRagCache}
+              onRemoveRagPdf={onRemoveRagPdf}
+              onOpenSettings={onOpenSettings}
+            />
           </AuiIf>
 
           <AuiIf condition={(s) => !s.thread.isEmpty}>
-            <ThreadPrimitive.Viewport className="flex grow flex-col overflow-y-auto px-4 pt-4 [overflow-anchor:none] [scrollbar-gutter:stable]">
+            <ThreadPrimitive.Viewport
+              turnAnchor="bottom"
+              autoScroll
+              scrollToBottomOnRunStart
+              scrollToBottomOnInitialize
+              scrollToBottomOnThreadSwitch
+              className="flex grow flex-col overflow-y-auto px-4 pt-4 [overflow-anchor:none] [scrollbar-gutter:stable] animate-in fade-in-0 slide-in-from-bottom-1 duration-200 motion-reduce:animate-none motion-reduce:transition-none"
+            >
               <ThreadPrimitive.Messages>
                 {() => <ChatMessage assistantPhase={assistantPhase} />}
               </ThreadPrimitive.Messages>
               <div aria-hidden="true" className="grow" />
-              <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-4 w-full max-w-(--thread-max-width) bg-linear-to-b from-transparent via-[#ffffff]/85 to-[#ffffff] pt-6 pb-[calc(1rem+var(--ci-safe-bottom))] dark:via-[#171615]/85 dark:to-[#171615]">
+              <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-4 w-full max-w-(--thread-max-width) bg-linear-to-b from-transparent via-[#ffffff]/85 to-[#ffffff] pt-6 pb-[calc(1rem+var(--ci-safe-bottom))] dark:via-[#0f0f10]/85 dark:to-[#0f0f10]">
+                <JumpToLatest />
                 <LocalModelBanner />
                 <RagStatusPanel
                   ragState={ragState}
@@ -288,24 +293,24 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
 
   return (
     <CloneThreadShell
-      railClassName="border-[#e4e4e7] bg-[#f4f4f5] dark:border-[#332F2A] dark:bg-[#1D1B19]"
+      railClassName="border-[#e8e7e7] bg-[#f0eff2] dark:border-[#303034] dark:bg-[#141416]"
       headerContent={<SidebarBrand />}
       sheetTitle={<SidebarBrand />}
       sidebarFooter={sidebarFooter}
     >
       <div className="flex h-full min-w-0">
         <ThreadPrimitive.Root
-          className="flex h-full min-w-0 flex-1 flex-col bg-[#ffffff] text-[#18181b] dark:bg-[#171615] dark:text-[#f5f2ed]"
+          className="ci-chat-surface flex h-full min-w-0 flex-1 flex-col bg-[#ffffff] text-[#24232b] dark:bg-[#0f0f10] dark:text-[#f6f8fc]"
           style={{
-            ["--thread-max-width" as string]: "40rem",
+            ["--thread-max-width" as string]: "var(--ci-thread-max-width)",
           }}
         >
-          <header className="flex min-h-11 shrink-0 items-center justify-end gap-2 px-4 pt-[var(--ci-safe-top)] text-xs">
+          <header className="ci-glass relative flex min-h-[calc(3.5rem+var(--ci-safe-top))] shrink-0 items-center justify-end gap-1.5 border-b border-[#e8e7e7]/80 bg-[#ffffff]/75 px-2 pl-12 pt-[var(--ci-safe-top)] text-xs backdrop-blur-xl dark:border-[#343438]/80 dark:bg-[#0f0f10]/75 sm:min-h-12 sm:gap-2 sm:px-4 sm:pt-0">
             {developerMode && (
               <div
                 data-slot="header-telemetry"
                 aria-live="polite"
-                className="flex items-center gap-2 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-3 py-1 font-mono text-[11px] tabular-nums text-[#71717a] dark:border-[#38332e] dark:bg-[#23211f]/80 dark:text-[#9d968d]"
+                className="flex items-center gap-2 rounded-full border border-[#e8e7e7] bg-[#ffffff] px-3 py-1 font-mono text-[11px] tabular-nums text-[#7d7c82] dark:border-[#343438] dark:bg-[#19191b]/80 dark:text-[#9e9e9e]"
               >
                 <span>
                   {telemetry.isOffline ? "Offline" : "Online"}
@@ -323,90 +328,28 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
                 </span>
               </div>
             )}
-            <button
-              type="button"
-              data-slot="header-workspace-toggle"
-              onClick={() => {
-                if (workspaceOpen && drawerTab === "files") {
-                  setWorkspaceOpen(false);
-                } else {
-                  setDrawerTab("files");
-                  setWorkspaceOpen(true);
-                }
-              }}
-              aria-pressed={workspaceOpen && drawerTab === "files"}
-              className={cn(
-                "flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
-                workspaceOpen && drawerTab === "files"
-                  ? "border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]"
-                  : "border-[#e4e4e7] bg-[#ffffff] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]",
-              )}
-            >
-              <FolderKanbanIcon className="size-3.5 shrink-0" />
-              <span>Workspace</span>
-              {workspace.files.length > 0 && (
-                <span className="tabular-nums opacity-75">
-                  ({workspace.files.length})
-                </span>
-              )}
-              {pinnedCount > 0 && (
-                <span
-                  aria-label={`${pinnedCount} pinned to chat`}
-                  className="size-1.5 rounded-full bg-current opacity-85"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              data-slot="header-connections-toggle"
-              onClick={() => {
-                if (workspaceOpen && drawerTab === "connections") {
-                  setWorkspaceOpen(false);
-                } else {
-                  setDrawerTab("connections");
-                  setWorkspaceOpen(true);
-                }
-              }}
-              aria-pressed={workspaceOpen && drawerTab === "connections"}
-              className={cn(
-                "flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
-                workspaceOpen && drawerTab === "connections"
-                  ? "border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]"
-                  : "border-[#e4e4e7] bg-[#ffffff] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]",
-              )}
-            >
-              <span
-                className={cn(
-                  "size-1.5 rounded-full",
-                  activeConnectorCount > 0
-                    ? "bg-emerald-500"
-                    : "bg-[#a1a1aa] dark:bg-[#6b655e]",
-                )}
-                aria-hidden="true"
-              />
-              <span>Connect</span>
-              {activeConnectorCount > 0 && (
-                <span className="tabular-nums opacity-75">
-                  ({activeConnectorCount})
-                </span>
-              )}
-            </button>
-            {onOpenGuide && (
-              <button
-                type="button"
-                data-slot="header-guide-toggle"
-                onClick={onOpenGuide}
-                aria-label="Hitchhiker's Guide to Compact"
-                title="Hitchhiker's Guide to Compact"
-                className="hidden size-7 items-center justify-center rounded-full border border-[#e4e4e7] bg-[#ffffff] text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] sm:flex dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]"
-              >
-                <BookOpenIcon className="size-3.5" />
-              </button>
-            )}
-            <HeaderThemeToggle />
-            <ModelPicker
+            <UnifiedControlsPanel
+              open={controlsOpen}
+              onOpenChange={setControlsOpen}
               selectedModel={selectedModel}
               onModelChange={onModelChange}
+              workspaceFileCount={workspace.files.length}
+              pinnedCount={pinnedCount}
+              activeConnectorCount={activeConnectorCount}
+              isWorkspaceOpen={workspaceOpen}
+              activeWorkspaceTab={drawerTab}
+              onOpenWorkspace={() => {
+                setDrawerTab("files");
+                setWorkspaceOpen(true);
+              }}
+              onOpenConnections={() => {
+                setDrawerTab("connections");
+                setWorkspaceOpen(true);
+              }}
+              onSelectPlaybook={(prompt) => {
+                setControlsOpen(false);
+                requestAnimationFrame(() => handleDraftPrompt(prompt));
+              }}
             />
           </header>
 
@@ -438,20 +381,27 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
             onCancelRagPending={onCancelRagPending}
             onRetryRagCache={onRetryRagCache}
             onRemoveRagPdf={onRemoveRagPdf}
-            onSelectPlaybook={handleDraftPrompt}
             onOpenGuide={onOpenGuide}
           />
         </AuiIf>
 
         <AuiIf condition={(s) => !s.thread.isEmpty}>
-          <ThreadPrimitive.Viewport className="flex grow flex-col overflow-y-auto px-4 pt-12 [overflow-anchor:none] [scrollbar-gutter:stable]">
+          <ThreadPrimitive.Viewport
+            turnAnchor="bottom"
+            autoScroll
+            scrollToBottomOnRunStart
+            scrollToBottomOnInitialize
+            scrollToBottomOnThreadSwitch
+          className="flex grow flex-col overflow-y-auto px-4 pt-12 [overflow-anchor:none] [scrollbar-gutter:stable] animate-in fade-in-0 slide-in-from-bottom-1 duration-200 motion-reduce:animate-none motion-reduce:transition-none"
+          >
             <ThreadPrimitive.Messages>
               {() => <ChatMessage assistantPhase={assistantPhase} />}
             </ThreadPrimitive.Messages>
 
             <div aria-hidden="true" className="grow" />
 
-            <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-4 w-full max-w-(--thread-max-width) bg-linear-to-b from-transparent via-[#ffffff]/85 to-[#ffffff] pt-6 pb-[calc(1rem+var(--ci-safe-bottom))] dark:via-[#171615]/85 dark:to-[#171615]">
+            <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-4 w-full max-w-(--thread-max-width) bg-linear-to-b from-transparent via-[#ffffff]/85 to-[#ffffff] pt-6 pb-[calc(1rem+var(--ci-safe-bottom))] dark:via-[#0f0f10]/85 dark:to-[#0f0f10]">
+              <JumpToLatest />
               <LocalModelBanner />
               <RagStatusPanel
                 ragState={ragState}
@@ -470,6 +420,12 @@ export const Perplexity: FC<CompactWorkspaceProps> = ({
             </ThreadPrimitive.ViewportFooter>
           </ThreadPrimitive.Viewport>
         </AuiIf>
+        <MobileDock
+          onHome={() => document.querySelector<HTMLButtonElement>('[data-slot="aui_thread-list-new"]')?.click()}
+          onSaved={() => { setDrawerTab("files"); setWorkspaceOpen(true); }}
+          onChat={() => document.querySelector<HTMLTextAreaElement>('textarea')?.focus()}
+          onProfile={() => onOpenSettings?.()}
+        />
       </ThreadPrimitive.Root>
       <WorkspaceDrawer
         open={workspaceOpen}
@@ -488,11 +444,75 @@ const GreetingWordmark: FC = () => {
   const greeting = getStaticThreadGreeting(threadId);
 
   return (
-    <p className="font-display text-left text-2xl leading-tight font-medium tracking-[-0.03em] text-[#18181b] sm:text-3xl dark:text-[#f5f2ed]">
+    <p data-slot="empty-greeting-heading" className="font-display mx-auto max-w-[24ch] px-2 text-center text-[clamp(1.875rem,5.5vw,2.625rem)] leading-[1.08] font-medium tracking-[-0.035em] text-pretty text-[#24232b] dark:text-[#f6f8fc]">
       {greeting}
     </p>
   );
 };
+
+const ActiveChatScreen: FC = () => (
+  <div data-slot="active-chat-screen" className="min-h-0 flex-1" aria-label="Conversation workspace" />
+);
+
+const WelcomeScreen: FC<{
+  onOpenGuide?: () => void;
+}> = ({ onOpenGuide }) => (
+  <section data-slot="welcome-screen" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
+    <img
+      src="/logo.png"
+      alt="Compact Intelligence"
+      data-slot="empty-logo"
+      className="size-16 shrink-0 object-contain select-none sm:size-[4.5rem]"
+    />
+    <GreetingWordmark />
+    {onOpenGuide && (
+      <button
+        type="button"
+        data-slot="empty-guide-button"
+        onClick={onOpenGuide}
+        className="ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-[#7d7c82] hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#19191b] dark:hover:text-[#f6f8fc]"
+      >
+        <BookOpenIcon className="size-3.5 shrink-0" />
+        <span>Hitchhiker&apos;s Guide to Compact</span>
+        <span className="opacity-65">· 8 languages</span>
+      </button>
+    )}
+  </section>
+);
+
+const MobileDock: FC<{
+  onHome: () => void;
+  onSaved: () => void;
+  onChat: () => void;
+  onProfile: () => void;
+}> = ({ onHome, onSaved, onChat, onProfile }) => (
+  <nav aria-label="Main navigation" className="ci-mobile-dock ci-glass hidden shrink-0 items-center justify-around border-t border-[#e8e7e7] px-2 pt-2 pb-[calc(0.5rem+var(--ci-safe-bottom))] text-[#7d7c82] dark:border-white/10 dark:text-[#9e9e9e]">
+    {[
+      { label: "Home", Icon: HouseIcon, action: onHome },
+      { label: "Saved", Icon: BookmarkIcon, action: onSaved },
+      { label: "Chatbot", Icon: BotIcon, action: onChat, active: true },
+      { label: "Profile", Icon: UserRoundIcon, action: onProfile },
+    ].map(({ label, Icon, action, active }) => (
+      <button key={label} type="button" onClick={action} aria-current={active ? "page" : undefined} className={cn("flex min-h-11 min-w-14 flex-col items-center gap-1 rounded-xl px-3 py-1 text-[10px] transition-[color,background-color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] motion-reduce:active:scale-100", active ? "text-[#007fff]" : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#f0eff2] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#24232b] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#25232c] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f4f3f6]")}>
+        <Icon className="size-4" />
+        <span>{label}</span>
+      </button>
+    ))}
+  </nav>
+);
+
+const JumpToLatest: FC = () => (
+  <div className="pointer-events-none relative mx-auto h-0 w-full max-w-(--thread-max-width)">
+    <ThreadPrimitive.ScrollToBottom
+      behavior="smooth"
+      aria-label="Jump to latest message"
+      title="Jump to latest message"
+      className="pointer-events-auto absolute right-2 bottom-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-[#e8e7e7] bg-white text-[#55545e] shadow-md transition-[background-color,border-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.97] hover:bg-[#f0eff2] hover:text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] motion-reduce:active:scale-100"
+    >
+      <ArrowDownIcon className="size-4" />
+    </ThreadPrimitive.ScrollToBottom>
+  </div>
+);
 
 const RagStatusPanel: FC<{
   ragState: RagUiState;
@@ -508,10 +528,10 @@ const RagStatusPanel: FC<{
   return (
     <div
       data-slot="rag-status-panel"
-      className="mb-3 rounded-2xl border border-[#e4e4e7] bg-[#ffffff] px-3.5 py-2.5 text-xs text-[#18181b] dark:border-[#3a342f] dark:bg-[#23211f] dark:text-[#ece7df]"
+      className="ci-glass-card mb-3 rounded-2xl border border-[#e8e7e7] bg-[#ffffff] px-3.5 py-2.5 text-xs text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#ebe9ee]"
     >
       {ragState.status === "checking_cache" && (
-        <div className="flex items-center gap-2 text-[#52525b] dark:text-[#a59f96]">
+        <div className="flex items-center gap-2 text-[#55545e] dark:text-[#b4bfce]">
           <Loader2Icon className="size-3.5 animate-spin" />
           <span>Checking local document search model…</span>
         </div>
@@ -521,7 +541,7 @@ const RagStatusPanel: FC<{
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <p className="font-medium">Offline — document search model not downloaded</p>
-            <p className="mt-0.5 text-[#71717a] dark:text-[#9d968d]">
+            <p className="mt-0.5 text-[#7d7c82] dark:text-[#9e9e9e]">
               A one-time model download ({formatBytes(ragState.estimatedBytes)}) is
               needed so your device can read and search PDFs offline without uploading
               them. Connect to the internet to continue with{" "}
@@ -532,14 +552,14 @@ const RagStatusPanel: FC<{
             <button
               type="button"
               onClick={onRetryCache}
-              className="rounded-full border border-[#e4e4e7] px-2.5 py-1 text-xs font-medium transition-colors hover:bg-[#f4f4f5] dark:border-[#4a433b] dark:hover:bg-[#2b2825]"
+              className="rounded-full border border-[#e8e7e7] px-2.5 py-1 text-xs font-medium transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:hover:bg-[#25232c]"
             >
               Retry
             </button>
             <button
               type="button"
               onClick={onCancelPending}
-              className="rounded-full px-2.5 py-1 text-xs text-[#71717a] transition-colors hover:bg-[#f4f4f5] dark:text-[#9d968d] dark:hover:bg-[#2b2825]"
+              className="rounded-full px-2.5 py-1 text-xs text-[#7d7c82] transition-colors hover:bg-[#f0eff2] dark:text-[#9e9e9e] dark:hover:bg-[#25232c]"
             >
               Cancel
             </button>
@@ -553,7 +573,7 @@ const RagStatusPanel: FC<{
             <p className="font-medium">
               Download document search model ({formatBytes(ragState.estimatedBytes)})?
             </p>
-            <p className="mt-0.5 text-[#71717a] dark:text-[#9d968d]">
+            <p className="mt-0.5 text-[#7d7c82] dark:text-[#9e9e9e]">
               Needed once so the app can read, index, and search your PDFs locally on
               this device (offline and private) before processing{" "}
               <span className="font-medium">{ragState.pendingFileName}</span>.
@@ -563,14 +583,14 @@ const RagStatusPanel: FC<{
             <button
               type="button"
               onClick={onApproveDownload}
-              className="rounded-full bg-[#18181b] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#27272a] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
+              className="rounded-full bg-[#007fff] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#268fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
             >
               Download & Index
             </button>
             <button
               type="button"
               onClick={onCancelPending}
-              className="rounded-full px-2.5 py-1 text-xs text-[#71717a] transition-colors hover:bg-[#f4f4f5] dark:text-[#9d968d] dark:hover:bg-[#2b2825]"
+              className="rounded-full px-2.5 py-1 text-xs text-[#7d7c82] transition-colors hover:bg-[#f0eff2] dark:text-[#9e9e9e] dark:hover:bg-[#25232c]"
             >
               Cancel
             </button>
@@ -584,15 +604,15 @@ const RagStatusPanel: FC<{
             <span className="truncate font-medium">
               Downloading document search model…
             </span>
-            <span className="tabular-nums text-[#71717a] dark:text-[#9d968d]">
+            <span className="tabular-nums text-[#7d7c82] dark:text-[#9e9e9e]">
               {ragState.totalBytes > 0
                 ? `${ragState.downloadProgress}% (${(ragState.downloadedBytes / (1024 * 1024)).toFixed(1)} / ${(ragState.totalBytes / (1024 * 1024)).toFixed(1)} MB)`
                 : `${ragState.downloadProgress}%`}
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e4e4e7] dark:bg-[#332f2a]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e8e7e7] dark:bg-[#303034]">
             <div
-              className="h-full rounded-full bg-[#18181b] transition-[width] duration-200 dark:bg-[#f5f2ed]"
+              className="h-full rounded-full bg-[#24232b] transition-[width] duration-200 dark:bg-[#f6f8fc]"
               style={{ width: `${ragState.downloadProgress}%` }}
             />
           </div>
@@ -600,7 +620,7 @@ const RagStatusPanel: FC<{
       )}
 
       {ragState.status === "indexing" && (
-        <div className="flex items-center gap-2 text-[#52525b] dark:text-[#a59f96]">
+        <div className="flex items-center gap-2 text-[#55545e] dark:text-[#b4bfce]">
           <Loader2Icon className="size-3.5 animate-spin" />
           <span className="truncate">
             Parsing the doc (<span className="font-medium">{ragState.pendingFileName}</span>)…
@@ -610,22 +630,22 @@ const RagStatusPanel: FC<{
 
       {ragState.status === "ready" && ragState.indexedFiles.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[#71717a] dark:text-[#9d968d]">PDF Context:</span>
+          <span className="text-[#7d7c82] dark:text-[#9e9e9e]">PDF Context:</span>
           {ragState.indexedFiles.map((file) => (
             <span
               key={file.fileName}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-2.5 py-0.5 text-xs dark:border-[#3a342f] dark:bg-[#2a2724]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-2.5 py-0.5 text-xs dark:border-[#343438] dark:bg-[#25232c]"
             >
               <FileTextIcon className="size-3 shrink-0 opacity-70" />
               <span className="max-w-44 truncate">{file.fileName}</span>
-              <span className="text-[#71717a] dark:text-[#9d968d]">
+              <span className="text-[#7d7c82] dark:text-[#9e9e9e]">
                 ({file.pageCount}p)
               </span>
               <button
                 type="button"
                 onClick={() => onRemovePdf(file.fileName)}
                 aria-label={`Remove ${file.fileName}`}
-                className="rounded-full p-0.5 text-[#71717a] transition-colors hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#f5f2ed]"
+                className="rounded-full p-0.5 text-[#7d7c82] transition-colors hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#f6f8fc]"
               >
                 <XIcon className="size-3" />
               </button>
@@ -691,7 +711,7 @@ const COWORK_PLAYBOOKS = [
   },
 ] as const;
 
-const EmptyState: FC<{
+type EmptyStateProps = {
   selectedModel: LocalModelId;
   onModelChange: (model: LocalModelId) => void;
   thinkingEnabled: boolean;
@@ -701,9 +721,41 @@ const EmptyState: FC<{
   onCancelRagPending: () => void;
   onRetryRagCache: () => void;
   onRemoveRagPdf: (fileName: string) => void;
-  onSelectPlaybook: (prompt: string) => void;
   onOpenGuide?: () => void;
-}> = ({
+};
+
+const useWelcomeChatMode = () => {
+  const threadIsEmpty = useAuiState((s) => s.thread.isEmpty);
+  const [switchingToConversation, setSwitchingToConversation] = useState(false);
+  const activeChat = !threadIsEmpty || switchingToConversation;
+
+  useEffect(() => {
+    let switchingTimer: number | undefined;
+    const handleNewThread = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('[data-slot="aui_thread-list-new"]')) {
+        if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
+        setSwitchingToConversation(false);
+        return;
+      }
+      if (!target.closest('[data-slot="aui_thread-list-item-trigger"]')) return;
+      setSwitchingToConversation(true);
+      if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
+      switchingTimer = window.setTimeout(() => setSwitchingToConversation(false), 1200);
+    };
+
+    document.addEventListener("click", handleNewThread, true);
+    return () => {
+      document.removeEventListener("click", handleNewThread, true);
+      if (switchingTimer !== undefined) window.clearTimeout(switchingTimer);
+    };
+  }, []);
+
+  return { activeChat };
+};
+
+const SimpleEmptyState: FC<EmptyStateProps & { onOpenSettings?: () => void }> = ({
   selectedModel,
   onModelChange,
   thinkingEnabled,
@@ -713,21 +765,55 @@ const EmptyState: FC<{
   onCancelRagPending,
   onRetryRagCache,
   onRemoveRagPdf,
-  onSelectPlaybook,
+  onOpenSettings,
+}) => {
+  const { activeChat } = useWelcomeChatMode();
+
+  return (
+    <div data-slot="welcome-state" data-active-chat={activeChat} className="flex min-h-0 flex-1 flex-col px-4 pb-[calc(1rem+var(--ci-safe-bottom))]">
+      <div data-slot="empty-state-content" className="mx-auto flex min-h-0 w-full max-w-(--thread-max-width) flex-1 flex-col overflow-y-auto overscroll-contain">
+        {activeChat ? <ActiveChatScreen /> : <WelcomeScreen />}
+        <LocalModelBanner />
+        <RagStatusPanel
+          ragState={ragState}
+          onApproveDownload={onApproveRagDownload}
+          onCancelPending={onCancelRagPending}
+          onRetryCache={onRetryRagCache}
+          onRemovePdf={onRemoveRagPdf}
+        />
+      </div>
+      <div data-slot="empty-composer" className="mx-auto w-full max-w-(--thread-max-width) shrink-0 pb-1">
+        <Composer
+          placeholder="Ask anything..."
+          selectedModel={selectedModel}
+          onModelChange={onModelChange}
+          thinkingEnabled={thinkingEnabled}
+          onToggleThinking={onToggleThinking}
+          onOpenSettings={onOpenSettings}
+        />
+      </div>
+    </div>
+  );
+};
+
+const EmptyState: FC<EmptyStateProps> = ({
+  selectedModel,
+  onModelChange,
+  thinkingEnabled,
+  onToggleThinking,
+  ragState,
+  onApproveRagDownload,
+  onCancelRagPending,
+  onRetryRagCache,
+  onRemoveRagPdf,
   onOpenGuide,
 }) => {
-  return (
-    <div className="flex h-full flex-col justify-center px-4 pb-[var(--ci-safe-bottom)]">
-      <div className="mx-auto w-full max-w-(--thread-max-width)">
-        <div className="mb-8 flex items-center justify-center gap-3.5">
-          <img
-            src="/logo.png"
-            alt="Compact Intelligence"
-            className="size-10 shrink-0 object-contain select-none sm:size-11"
-          />
-          <GreetingWordmark />
-        </div>
+  const { activeChat } = useWelcomeChatMode();
 
+  return (
+    <div data-slot="empty-state" data-active-chat={activeChat} className="flex min-h-0 flex-1 flex-col px-4 pb-[calc(0.5rem+var(--ci-safe-bottom))]">
+      <div data-slot="empty-state-content" className="mx-auto flex min-h-0 w-full max-w-(--thread-max-width) flex-1 flex-col overflow-y-auto overscroll-contain">
+        {activeChat ? <ActiveChatScreen /> : <WelcomeScreen onOpenGuide={onOpenGuide} />}
         <LocalModelBanner />
 
         <RagStatusPanel
@@ -738,6 +824,8 @@ const EmptyState: FC<{
           onRemovePdf={onRemoveRagPdf}
         />
 
+      </div>
+      <div data-slot="empty-composer" className="mx-auto w-full max-w-(--thread-max-width) shrink-0 pb-1">
         <Composer
           placeholder="Ask anything..."
           selectedModel={selectedModel}
@@ -745,38 +833,6 @@ const EmptyState: FC<{
           thinkingEnabled={thinkingEnabled}
           onToggleThinking={onToggleThinking}
         />
-
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-          {COWORK_PLAYBOOKS.map((playbook) => {
-            const Icon = playbook.icon;
-            return (
-              <button
-                key={playbook.id}
-                type="button"
-                onClick={() => onSelectPlaybook(playbook.prompt)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-3 py-1 text-xs text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#b6afa6] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]"
-              >
-                <Icon className="size-3.5 shrink-0" />
-                <span>{playbook.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {onOpenGuide && (
-          <div className="mt-3 flex justify-center">
-            <button
-              type="button"
-              data-slot="empty-guide-button"
-              onClick={onOpenGuide}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:bg-[#23211f] dark:hover:text-[#f5f2ed]"
-            >
-              <BookOpenIcon className="size-3.5 shrink-0" />
-              <span>Hitchhiker&apos;s Guide to Compact</span>
-              <span className="opacity-65">· 8 languages</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -793,13 +849,14 @@ const ThinkingToggle: FC<{
       type="button"
       disabled={isRunning}
       aria-pressed={enabled}
+      aria-label={enabled ? "Disable thinking" : "Enable thinking"}
       onClick={onToggle}
       title={enabled ? "Thinking enabled" : "Thinking disabled"}
       className={cn(
-        "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm transition-[background-color,border-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 sm:h-8",
         enabled
-          ? "border-[#18181b] bg-[#18181b] text-white hover:bg-[#27272a] dark:border-[#e6dfd5] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
-          : "border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] hover:bg-[#e4e4e7] dark:border-[#3a342f] dark:bg-[#2a2724] dark:text-[#9d968d] dark:hover:bg-[#332f2c]",
+          ? "border-[#007fff] bg-[#007fff] text-white hover:bg-[#268fff] dark:border-[#007fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
+          : "border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#25232c] dark:text-[#9e9e9e] dark:hover:bg-[#303034]",
       )}
     >
       <BrainIcon className="size-3.5 shrink-0" />
@@ -824,7 +881,10 @@ const Composer: FC<{
   onOpenSettings,
 }) => {
   return (
-    <ComposerPrimitive.Root className="group/composer mx-auto flex w-full max-w-(--thread-max-width) flex-col rounded-3xl border border-[#e4e4e7] bg-[#ffffff] shadow-xs transition-colors focus-within:border-[#a1a1aa] dark:border-[#4a433b] dark:bg-[#23211f] dark:focus-within:border-[#6a6258]">
+    <ComposerPrimitive.Root
+      data-slot="composer-root"
+      className="ci-glass group/composer mx-auto flex w-full max-w-(--thread-max-width) flex-col rounded-2xl border border-[#e8e7e7] bg-white shadow-[0_8px_24px_rgba(25,22,38,0.06)] transition-[border-color,box-shadow] duration-180 ease-[var(--ci-ease-out)] focus-within:border-[#007fff] focus-within:shadow-[0_10px_28px_rgba(0,127,255,0.12)] dark:border-white/10 dark:bg-[#19191b]/90 dark:shadow-[0_10px_30px_rgba(0,0,0,0.28)] dark:focus-within:border-[#66b2ff]"
+    >
       <AuiIf condition={(s) => !onOpenSettings && s.composer.attachments.length > 0}>
         <div className="flex flex-wrap gap-2 px-4 pt-4">
           <ComposerPrimitive.Attachments>
@@ -834,18 +894,24 @@ const Composer: FC<{
       </AuiIf>
 
       <ComposerPrimitive.Input
-        rows={2}
+        data-slot="composer-input"
+        rows={1}
+        maxRows={6}
+        submitMode="enter"
+        unstable_insertNewlineOnTouchEnter
+        unstable_focusOnScrollToBottom={false}
+        unstable_focusOnThreadSwitched={false}
         placeholder={placeholder}
-        className="min-h-20 w-full resize-none bg-transparent px-5 pt-4 pb-0 text-[1.05rem] leading-7 outline-none placeholder:text-[#71717a] dark:placeholder:text-[#918a82]"
+        className="min-h-14 max-h-40 w-full resize-none overflow-y-auto bg-transparent px-5 pt-3.5 pb-1 text-base leading-6 outline-none placeholder:text-[#7d7c82] dark:placeholder:text-[#9e9e9e] sm:min-h-20 sm:pt-4 sm:text-[1.05rem] sm:leading-7"
       />
 
-      <div className="flex items-center justify-between gap-2 px-3 pt-0.5 pb-3">
+      <div data-slot="composer-controls" className="flex flex-wrap items-center justify-between gap-3 px-3 pt-0.5 pb-3">
         <div className="flex min-w-0 items-center gap-1.5">
           {!onOpenSettings && (
             <ComposerPrimitive.AddAttachment asChild>
               <button
                 type="button"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#a39c93] dark:hover:bg-[#2b2825] dark:hover:text-[#f5f2ed]"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#55545e] transition-[background-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] motion-reduce:active:scale-100 sm:size-9"
                 aria-label="Add attachment"
               >
                 <Plus className="size-4.5" />
@@ -857,7 +923,8 @@ const Composer: FC<{
             <>
               <ThreadListPrimitive.New
                 aria-label="New chat"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#a39c93] dark:hover:bg-[#2b2825] dark:hover:text-[#f5f2ed]"
+                data-slot="aui_thread-list-new"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#55545e] transition-[background-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] motion-reduce:active:scale-100 sm:size-9"
               >
                 <Plus className="size-4.5" />
               </ThreadListPrimitive.New>
@@ -865,7 +932,7 @@ const Composer: FC<{
                 type="button"
                 onClick={onOpenSettings}
                 aria-label="Open settings"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#a39c93] dark:hover:bg-[#2b2825] dark:hover:text-[#f5f2ed]"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#55545e] transition-[background-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] motion-reduce:active:scale-100 sm:size-9"
               >
                 <SettingsIcon className="size-4" />
               </button>
@@ -873,7 +940,7 @@ const Composer: FC<{
           )}
         </div>
 
-        <div className="flex min-w-0 items-center gap-1">
+        <div className="flex min-w-0 items-center justify-end gap-1.5">
           <ModelPicker
             selectedModel={selectedModel}
             onModelChange={onModelChange}
@@ -887,9 +954,10 @@ const Composer: FC<{
 
 const ComposerPrimaryAction: FC = () => {
   return (
-    <div className="relative size-10 shrink-0">
+    <div className="relative size-11 shrink-0 sm:size-10">
       <AuiIf condition={(s) => s.thread.isRunning}>
         <ComposerPrimitive.Cancel
+          aria-label="Stop generating"
           className={cn(
             composerPrimaryActionClassName,
             composerPrimaryActionColorsClassName,
@@ -903,6 +971,7 @@ const ComposerPrimaryAction: FC = () => {
         condition={(s) => !s.thread.isRunning && s.composer.dictation != null}
       >
         <ComposerPrimitive.StopDictation
+          aria-label="Stop voice input"
           className={cn(
             composerPrimaryActionClassName,
             composerPrimaryActionColorsClassName,
@@ -920,6 +989,7 @@ const ComposerPrimaryAction: FC = () => {
         }
       >
         <ComposerPrimitive.Send
+          aria-label="Send message"
           className={cn(
             composerPrimaryActionClassName,
             composerPrimaryActionColorsClassName,
@@ -937,6 +1007,7 @@ const ComposerPrimaryAction: FC = () => {
         }
       >
         <ComposerPrimitive.Dictate
+          aria-label="Start voice input"
           className={cn(
             composerPrimaryActionClassName,
             composerPrimaryActionColorsClassName,
@@ -1011,23 +1082,24 @@ const ModelPicker: FC<{
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
         disabled={isRunning}
-        aria-label="Select model"
-        className="flex h-8 min-w-0 items-center gap-1 rounded-full px-2.5 text-xs text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm dark:text-[#a19a91] dark:hover:bg-[#2b2825] dark:hover:text-[#f5f2ed]"
+        aria-label={`Select model, current model ${current.name}`}
+        title={`Current model: ${current.name}`}
+        className="flex h-11 min-w-0 shrink items-center gap-1 rounded-full px-2 text-[11px] text-[#55545e] transition-[background-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] hover:bg-[#f0eff2] hover:text-[#24232b] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 sm:h-8 sm:px-2.5 sm:text-sm dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc]"
       >
-        <span className="max-w-36 truncate sm:max-w-none">
+        <span className="max-w-20 truncate sm:max-w-none">
           <span className="sm:hidden">{current.shortName}</span>
           <span className="hidden sm:inline">{current.name}</span>
         </span>
         <ChevronDownIcon className="size-4 shrink-0 opacity-70" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-64">
+      <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-2rem))] max-h-[min(70dvh,32rem)] overflow-y-auto overscroll-contain">
         {models.map((m) => (
           <DropdownMenuItem
             key={m.id}
             onClick={() => onModelChange(m.id)}
-            className="flex items-start gap-3"
+            className="flex min-h-12 items-start gap-3 py-2.5"
           >
-            <span className="mt-0.5 flex size-4 items-center justify-center text-[#18181b] dark:text-[#f5f2ed]">
+              <span className="mt-0.5 flex size-4 items-center justify-center text-[#007fff]">
               {m.id === selectedModel ? <CheckIcon /> : null}
             </span>
             <span className="flex flex-1 flex-col">
@@ -1043,12 +1115,181 @@ const ModelPicker: FC<{
   );
 };
 
+const UnifiedControlsPanel: FC<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  selectedModel: LocalModelId;
+  onModelChange: (model: LocalModelId) => void;
+  workspaceFileCount: number;
+  pinnedCount: number;
+  activeConnectorCount: number;
+  isWorkspaceOpen: boolean;
+  activeWorkspaceTab: "files" | "connections";
+  onOpenWorkspace: () => void;
+  onOpenConnections: () => void;
+  onSelectPlaybook: (prompt: string) => void;
+}> = ({
+  open,
+  onOpenChange,
+  selectedModel,
+  onModelChange,
+  workspaceFileCount,
+  pinnedCount,
+  activeConnectorCount,
+  isWorkspaceOpen,
+  activeWorkspaceTab,
+  onOpenWorkspace,
+  onOpenConnections,
+  onSelectPlaybook,
+}) => {
+  useEffect(() => {
+    if (!open) return;
+    return registerBackDismissHandler(() => {
+      onOpenChange(false);
+      return true;
+    });
+  }, [open, onOpenChange]);
+
+  const openSection = (action: () => void) => {
+    onOpenChange(false);
+    action();
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetTrigger
+        render={
+          <button
+            type="button"
+            data-slot="header-controls-toggle"
+            aria-label="Assistant tools and settings"
+            className={cn(
+              "ci-glass relative flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e8e7e7] bg-[#ffffff] text-[#55545e] transition-colors hover:bg-[#f0eff2] hover:text-[#24232b] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] sm:size-8",
+              open && "border-[#007fff] text-[#007fff] dark:border-[#007fff] dark:text-[#66b2ff]",
+            )}
+          />
+        }
+      >
+        <SlidersHorizontalIcon className="size-4" />
+        {activeConnectorCount > 0 && (
+          <span
+            aria-label="A connection is active"
+            className="absolute top-1 right-1 size-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#19191b]"
+          />
+        )}
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="ci-unified-controls-sheet ci-glass-rail gap-0 overflow-hidden border-l border-[#e8e7e7] bg-[#ffffff] p-0 text-[#24232b] dark:border-[#343438] dark:bg-[#141416] dark:text-[#f6f8fc]"
+      >
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e8e7e7] px-5 py-4 dark:border-[#343438]">
+          <div className="min-w-0">
+            <SheetTitle className="text-base font-semibold">Assistant controls</SheetTitle>
+            <p className="mt-0.5 text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
+              Workspace, connections, model and quick actions
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close assistant controls"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenChange(false);
+            }}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#7d7c82] transition-colors hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc]"
+          >
+            <XIcon className="size-4" />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 pb-[calc(1rem+var(--ci-safe-bottom))]">
+          <section aria-labelledby="controls-workspace-heading">
+            <h3 id="controls-workspace-heading" className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#7d7c82] dark:text-[#9e9e9e]">Workspace</h3>
+            <button
+              type="button"
+              data-slot="controls-workspace-action"
+              onClick={() => openSection(onOpenWorkspace)}
+              aria-pressed={isWorkspaceOpen && activeWorkspaceTab === "files"}
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 py-2.5 text-left transition-colors hover:bg-[#f0eff2] aria-pressed:border-[#007fff]/50 dark:border-[#343438] dark:bg-[#19191b] dark:hover:bg-[#25232c]"
+            >
+              <FolderKanbanIcon className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">Open Workspace</span>
+                <span className="block truncate text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
+                  {workspaceFileCount} saved file{workspaceFileCount === 1 ? "" : "s"}{pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}
+                </span>
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0 opacity-60" />
+            </button>
+          </section>
+
+          <section aria-labelledby="controls-connections-heading">
+            <h3 id="controls-connections-heading" className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#7d7c82] dark:text-[#9e9e9e]">Connections</h3>
+            <button
+              type="button"
+              data-slot="controls-connections-action"
+              onClick={() => openSection(onOpenConnections)}
+              aria-pressed={isWorkspaceOpen && activeWorkspaceTab === "connections"}
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 py-2.5 text-left transition-colors hover:bg-[#f0eff2] aria-pressed:border-[#007fff]/50 dark:border-[#343438] dark:bg-[#19191b] dark:hover:bg-[#25232c]"
+            >
+              <span className={cn("size-2 shrink-0 rounded-full", activeConnectorCount > 0 ? "bg-emerald-500" : "bg-[#9e9e9e]")} aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">Open Connections</span>
+                <span className="block text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
+                  {activeConnectorCount > 0 ? "Connected" : "No connections active"}
+                </span>
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0 opacity-60" />
+            </button>
+          </section>
+
+          <section aria-labelledby="controls-appearance-heading">
+            <h3 id="controls-appearance-heading" className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#7d7c82] dark:text-[#9e9e9e]">Appearance</h3>
+            <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 dark:border-[#343438] dark:bg-[#19191b]">
+              <span className="text-sm font-medium">Theme</span>
+              <HeaderThemeToggle />
+            </div>
+          </section>
+
+          <section aria-labelledby="controls-model-heading">
+            <h3 id="controls-model-heading" className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#7d7c82] dark:text-[#9e9e9e]">Model</h3>
+            <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 dark:border-[#343438] dark:bg-[#19191b]">
+              <span className="text-sm font-medium">Choose model</span>
+              <ModelPicker selectedModel={selectedModel} onModelChange={onModelChange} />
+            </div>
+          </section>
+
+          <section aria-labelledby="controls-quick-actions-heading">
+            <h3 id="controls-quick-actions-heading" className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#7d7c82] dark:text-[#9e9e9e]">Quick actions</h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {COWORK_PLAYBOOKS.map(({ id, label, icon: Icon, prompt }) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-slot={`controls-quick-action-${id}`}
+                  onClick={() => openSection(() => requestAnimationFrame(() => onSelectPlaybook(prompt)))}
+                  className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:bg-[#19191b] dark:hover:bg-[#25232c]"
+                >
+                  <Icon className="size-4 shrink-0 text-[#007fff]" />
+                  <span className="min-w-0 flex-1">{label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
 const AssistantAvatar: FC<{ phase: AssistantPhase }> = ({ phase }) => {
   const isGenerating = useAuiState(
     (s) => s.thread.isRunning && s.message.isLast,
   );
+  const hasResponseContent = useAuiState((s) => s.message.content.length > 0);
 
-  return <ThinkingIndicator phase={phase} isActive={isGenerating} />;
+  return <ThinkingIndicator phase={phase} isActive={isGenerating && !hasResponseContent} />;
 };
 
 const AssistantPhaseLabel: FC<{ phase: AssistantPhase }> = ({ phase }) => {
@@ -1061,15 +1302,10 @@ const AssistantPhaseLabel: FC<{ phase: AssistantPhase }> = ({ phase }) => {
     return null;
   }
 
-  const label =
-    phase === "searching_docs"
-      ? "Parsing the doc..."
-      : phase === "generating"
-        ? "Generating..."
-        : "Thinking...";
+  const label = phase === "searching_docs" ? "Parsing the doc..." : "Thinking...";
 
   return (
-    <p className="mt-1.5 text-xs text-[#71717a] dark:text-[#9d968d]">
+    <p role="status" aria-live="polite" className="mt-1.5 min-h-5 text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
       {label}
     </p>
   );
@@ -1087,9 +1323,9 @@ const AssistantPendingPart: FC<{ status: { type: string } }> = ({ status }) => {
   return (
     <p
       data-slot="assistant-pending-part"
-      className="mt-1.5 flex items-center gap-1.5 text-xs text-[#71717a] dark:text-[#9d968d]"
+      className="mt-1.5 flex items-center gap-1.5 text-xs text-[#7d7c82] dark:text-[#9e9e9e]"
     >
-      <Loader2Icon className="size-3 animate-spin" />
+      <Loader2Icon className="size-3 animate-spin motion-reduce:animate-none" />
       <span>Reading tool output...</span>
     </p>
   );
@@ -1109,28 +1345,28 @@ const RagSources: FC = () => {
   return (
     <div
       data-slot="rag-sources"
-      className="mt-3 space-y-1.5 rounded-2xl border border-[#e4e4e7] bg-[#ffffff] p-3 text-xs dark:border-[#38332e] dark:bg-[#23211f]"
+      className="mt-3 space-y-1.5 rounded-2xl border border-[#e8e7e7] bg-[#ffffff] p-3 text-xs dark:border-[#343438] dark:bg-[#19191b]"
     >
-      <p className="font-medium text-[#52525b] dark:text-[#a59f96]">
+      <p className="font-medium text-[#55545e] dark:text-[#b4bfce]">
         {isFullContext ? "Document Context" : "Retrieved Sources"}
       </p>
       <div className="space-y-1.5">
         {ragSources.map((src, idx) => (
           <div
             key={`${src.fileName}-${src.pageNumber}-${idx}`}
-            className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-2.5 py-2 dark:border-[#332f2a] dark:bg-[#1d1b19]"
+            className="rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-2.5 py-2 dark:border-[#303034] dark:bg-[#141416]"
           >
-            <div className="flex items-center justify-between gap-2 font-medium text-[#18181b] dark:text-[#f1ede7]">
+            <div className="flex items-center justify-between gap-2 font-medium text-[#24232b] dark:text-[#ebe9ee]">
               <span className="truncate">
                 [{idx + 1}] {src.fileName} · p. {src.pageNumber}
               </span>
               {!isFullContext && (
-                <span className="shrink-0 tabular-nums text-[#71717a] dark:text-[#9d968d]">
+                <span className="shrink-0 tabular-nums text-[#7d7c82] dark:text-[#9e9e9e]">
                   {(src.score * 100).toFixed(0)}%
                 </span>
               )}
             </div>
-            <p className="mt-1 line-clamp-2 text-[#52525b] dark:text-[#a59f96]">
+            <p className="mt-1 line-clamp-2 text-[#55545e] dark:text-[#b4bfce]">
               {src.text}
             </p>
           </div>
@@ -1155,12 +1391,12 @@ const ReasoningBlock: ReasoningMessagePartComponent = ({ text, status }) => {
   return (
     <div
       data-slot="reasoning-block"
-      className="mb-3 rounded-2xl border border-[#e4e4e7] bg-[#f4f4f5]/60 px-3.5 py-2.5 text-xs dark:border-[#38332e] dark:bg-[#1d1b19]/85"
+      className="mb-3 rounded-2xl border border-[#e8e7e7] bg-[#f0eff2]/60 px-3.5 py-2.5 text-xs dark:border-[#343438] dark:bg-[#141416]/85"
     >
       <button
         type="button"
         onClick={() => setUserExpanded(!isOpen)}
-        className="flex w-full items-center justify-between gap-2 text-left font-medium text-[#52525b] transition-colors hover:text-[#18181b] dark:text-[#a59f96] dark:hover:text-[#ece7df]"
+        className="flex w-full items-center justify-between gap-2 text-left font-medium text-[#55545e] transition-colors hover:text-[#24232b] dark:text-[#b4bfce] dark:hover:text-[#ebe9ee]"
       >
         <span className="flex items-center gap-1.5">
           {isOpen ? (
@@ -1172,7 +1408,7 @@ const ReasoningBlock: ReasoningMessagePartComponent = ({ text, status }) => {
         </span>
       </button>
       {isOpen && (
-        <div className="mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap border-t border-[#e4e4e7] pt-2 leading-relaxed text-[#52525b] dark:border-[#332f2a] dark:text-[#a59f96]">
+        <div className="mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap border-t border-[#e8e7e7] pt-2 leading-relaxed text-[#55545e] dark:border-[#303034] dark:text-[#b4bfce]">
           {text}
         </div>
       )}
@@ -1185,7 +1421,40 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
 }) => {
   return (
     <MessagePrimitive.Root className="group/message mx-auto flex w-full max-w-(--thread-max-width) flex-col gap-2 py-4">
-      <AuiIf condition={(s) => s.message.role === "user"}>
+      <AuiIf condition={(s) => s.message.role === "user" && s.message.composer.isEditing}>
+        <div className="flex justify-end">
+          <ComposerPrimitive.Root
+            data-slot="message-edit-composer"
+            className="ci-glass flex w-full max-w-[85%] flex-col rounded-2xl border border-[#e8e7e7] bg-white shadow-sm focus-within:border-[#007fff] dark:border-white/10 dark:bg-[#19191b]/90"
+          >
+            <ComposerPrimitive.Input
+              rows={1}
+              maxRows={6}
+              submitMode="ctrlEnter"
+              unstable_focusOnScrollToBottom={false}
+              unstable_focusOnThreadSwitched={false}
+              aria-label="Edit message"
+              className="min-h-14 max-h-36 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 pb-1 text-sm leading-6 outline-none"
+            />
+            <div className="flex items-center justify-end gap-2 px-3 pb-3">
+              <ComposerPrimitive.Cancel
+                aria-label="Cancel editing"
+                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[#e8e7e7] px-3 text-xs font-medium text-[#55545e] transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]"
+              >
+                Cancel
+              </ComposerPrimitive.Cancel>
+              <ComposerPrimitive.Send
+                aria-label="Save edited message"
+                className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#007fff] px-3 text-xs font-medium text-white transition-colors hover:bg-[#268fff] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Save
+              </ComposerPrimitive.Send>
+            </div>
+          </ComposerPrimitive.Root>
+        </div>
+      </AuiIf>
+
+      <AuiIf condition={(s) => s.message.role === "user" && !s.message.composer.isEditing}>
         <div className="flex flex-col items-end gap-2">
           {import.meta.env.VITE_APP_VARIANT !== 'simple' && (
             <div className="flex max-w-full flex-wrap justify-end gap-2">
@@ -1196,7 +1465,7 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
           )}
 
           <div className="flex items-start gap-2">
-            <ActionBarPrimitive.Root className="mt-1 flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+            <ActionBarPrimitive.Root data-slot="message-actions" className="mt-1 flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
               <ActionBarPrimitive.Copy className={messageActionClassName}>
                 <CopyIcon className="size-4" />
               </ActionBarPrimitive.Copy>
@@ -1205,7 +1474,7 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
               </ActionBarPrimitive.Edit>
             </ActionBarPrimitive.Root>
 
-            <div className="max-w-[85%] rounded-3xl rounded-tr-md border border-[#e4e4e7] bg-[#f4f4f5] px-4 py-3 text-[#18181b] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#f1ede7]">
+            <div className="max-w-[85%] rounded-2xl rounded-tr-md border border-[#007fff] bg-[#007fff] px-4 py-3 text-white shadow-sm">
               <div className="prose prose-sm dark:prose-invert prose-p:my-0 wrap-break-word">
                 <MessagePrimitive.Parts
                   components={{ Text: MarkdownText, Reasoning: ReasoningBlock }}
@@ -1224,15 +1493,17 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
 
           <div className="min-w-0 flex-1">
             <AssistantPhaseLabel phase={assistantPhase} />
-            <div className="prose prose-sm dark:prose-invert prose-li:my-1 prose-p:my-2 prose-ul:my-2 wrap-break-word text-[#18181b] dark:text-[#ece7df]">
-              <MessagePrimitive.Parts
-                components={{
-                  Text: MarkdownText,
-                  Reasoning: ReasoningBlock,
-                  Empty: AssistantPendingPart,
-                }}
-              />
-            </div>
+            <AuiIf condition={(s) => s.message.content.length > 0}>
+              <div className="ci-glass-card min-w-0 max-w-full overflow-hidden prose prose-sm dark:prose-invert prose-li:my-1 prose-p:my-2 prose-ul:my-2 wrap-break-word rounded-2xl rounded-tl-md border border-[#e8e7e7] bg-white px-4 py-3 text-[#24232b] dark:border-[#303034] dark:bg-[#19191b] dark:text-[#ebe9ee]">
+                <MessagePrimitive.Parts
+                  components={{
+                    Text: MarkdownText,
+                    Reasoning: ReasoningBlock,
+                    Empty: AssistantPendingPart,
+                  }}
+                />
+              </div>
+            </AuiIf>
             <RagSources />
             <MessagePrimitive.Error>
               <ErrorPrimitive.Root className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
@@ -1248,7 +1519,7 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
                 }
               >
                 <BranchPicker />
-                <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+                <ActionBarPrimitive.Root data-slot="message-actions" className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
                   <ActionBarPrimitive.Reload className={messageActionClassName}>
                     <RefreshCwIcon className="size-4" />
                   </ActionBarPrimitive.Reload>
@@ -1294,7 +1565,7 @@ const BranchPicker: FC<BranchPickerPrimitive.Root.Props> = ({
     <BranchPickerPrimitive.Root
       hideWhenSingleBranch
       className={cn(
-        "inline-flex items-center gap-1 text-xs text-[#71717a] dark:text-[#9f978e]",
+        "inline-flex items-center gap-1 text-xs text-[#7d7c82] dark:text-[#9e9e9e]",
         className,
       )}
       {...props}
@@ -1334,8 +1605,8 @@ const AttachmentPreview: FC<{ removable: boolean }> = ({ removable }) => {
 
   return (
     <AttachmentPrimitive.Root className="group/attachment relative">
-      <div className="flex max-w-65 items-center gap-3 rounded-2xl border border-[#e4e4e7] bg-[#f4f4f5] py-2 pr-3 pl-2 transition-colors hover:bg-[#e4e4e7] dark:border-[#3a342f] dark:bg-[#2a2724] dark:hover:bg-[#302c29]">
-        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#ffffff] text-[#52525b] dark:bg-[#201d1b] dark:text-[#a59f96]">
+      <div className="flex max-w-65 items-center gap-3 rounded-2xl border border-[#e8e7e7] bg-[#f0eff2] py-2 pr-3 pl-2 transition-colors hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#25232c] dark:hover:bg-[#26374a]">
+        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#ffffff] text-[#55545e] dark:bg-[#141416] dark:text-[#b4bfce]">
           {src ? (
             <img
               src={src}
@@ -1347,17 +1618,21 @@ const AttachmentPreview: FC<{ removable: boolean }> = ({ removable }) => {
           )}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm leading-5 text-[#18181b] dark:text-[#f3efe9]">
+          <p className="truncate text-sm leading-5 text-[#24232b] dark:text-[#ebe9ee]">
             <AttachmentPrimitive.Name />
           </p>
-          <p className="text-xs text-[#71717a] dark:text-[#9d968d]">
+          <p className="text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
             <AttachmentTypeLabel />
           </p>
         </div>
       </div>
 
       {removable ? (
-        <AttachmentPrimitive.Remove className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-[#e4e4e7] text-[#52525b] opacity-0 transition-all group-hover/attachment:opacity-100 hover:bg-[#d4d4d8] dark:bg-[#3a342f] dark:text-[#d4ccc2] dark:hover:bg-[#4a433b]">
+        <AttachmentPrimitive.Remove
+          data-slot="attachment-remove"
+          aria-label="Remove attachment"
+          className="absolute -top-2 -right-2 flex size-8 items-center justify-center rounded-full bg-[#e8e7e7] text-[#55545e] opacity-0 transition-[background-color,color,opacity,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] group-hover/attachment:opacity-100 group-focus-within/attachment:opacity-100 [@media(pointer:coarse)]:opacity-100 hover:bg-[#e8e7e7] active:scale-[0.95] dark:bg-[#343438] dark:text-[#c9c6d1] dark:hover:bg-[#343438] motion-reduce:active:scale-100"
+        >
           <XIcon className="size-3.5" />
         </AttachmentPrimitive.Remove>
       ) : null}

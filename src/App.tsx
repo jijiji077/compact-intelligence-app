@@ -141,7 +141,7 @@ const SettingsTrigger: FC<SettingsTriggerProps> = ({ collapsed, hasError, onClic
         {hasError && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#18181b] dark:bg-[#f5f2ed]"
+            className="pointer-events-none absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#24232b] dark:bg-[#f6f8fc]"
           />
         )}
       </div>
@@ -181,21 +181,21 @@ class AppErrorBoundary extends Component<
   override render() {
     if (this.state.error) {
       return (
-        <div className="flex h-dvh flex-col items-center justify-center bg-[#ffffff] p-6 pt-[calc(1.5rem+var(--ci-safe-top))] pb-[calc(1.5rem+var(--ci-safe-bottom))] text-[#18181b] dark:bg-[#171615] dark:text-[#f5f2ed]">
-          <div className="w-full max-w-lg rounded-2xl border border-[#e4e4e7] bg-[#ffffff] p-5 text-sm shadow-sm dark:border-[#3a342f] dark:bg-[#23211f]">
+        <div className="flex h-dvh flex-col items-center justify-center bg-[#ffffff] p-6 pt-[calc(1.5rem+var(--ci-safe-top))] pb-[calc(1.5rem+var(--ci-safe-bottom))] text-[#24232b] dark:bg-[#0f0f10] dark:text-[#f6f8fc]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#e8e7e7] bg-[#ffffff] p-5 text-sm shadow-sm dark:border-[#343438] dark:bg-[#19191b]">
             <p className="font-semibold text-red-600 dark:text-red-300">Runtime Error</p>
-            <p className="mt-2 font-mono text-xs text-[#3f3f46] dark:text-[#ece7df]">
+            <p className="mt-2 font-mono text-xs text-[#596b7e] dark:text-[#ebe9ee]">
               {this.state.error.message}
             </p>
             {(this.state.componentStack || this.state.error.stack) && (
-              <pre className="mt-3 max-h-48 overflow-auto rounded-xl bg-[#f4f4f5] p-3 font-mono text-[11px] text-[#52525b] dark:bg-[#171615] dark:text-[#a59f96]">
+              <pre className="mt-3 max-h-48 overflow-auto rounded-xl bg-[#f0eff2] p-3 font-mono text-[11px] text-[#55545e] dark:bg-[#0f0f10] dark:text-[#b4bfce]">
                 {this.state.componentStack ?? this.state.error.stack}
               </pre>
             )}
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-full bg-[#18181b] px-4 py-1.5 text-xs font-medium text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]"
+              className="mt-4 rounded-full bg-[#007fff] px-4 py-1.5 text-xs font-medium text-white dark:bg-[#007fff] dark:text-white"
             >
               Reload
             </button>
@@ -216,6 +216,11 @@ export default function App() {
   );
   const [error, setError] = useState<string | null>(null);
   const [assistantPhase, setAssistantPhase] = useState<AssistantPhase>('idle');
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const keyboardRootRef = useRef<HTMLDivElement>(null);
+  const keyboardOpenRef = useRef(false);
+  const keyboardDismissedAtRef = useRef(0);
+  const lastEditableFocusAtRef = useRef(0);
 
   const telemetry = useTelemetryStore();
 
@@ -229,6 +234,102 @@ export default function App() {
   useEffect(() => {
     thinkingEnabledRef.current = thinkingEnabled;
   }, [thinkingEnabled]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Android may restore focus and show the IME before this effect mounts.
+    // screen.height gives Capacitor a stable, pre-keyboard viewport baseline.
+    let restingHeight = Math.max(
+      window.innerHeight,
+      document.documentElement.clientHeight,
+      Capacitor.isNativePlatform() ? window.screen.height : 0,
+    );
+    const visualViewport = window.visualViewport;
+    let viewportUpdateFrame = 0;
+    const currentHeight = () => visualViewport?.height ?? window.innerHeight;
+    const isEditableFocused = () => {
+      const active = document.activeElement;
+      return active instanceof HTMLElement && (
+        active.matches('input, textarea, select') || active.isContentEditable
+      );
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.matches('input, textarea, select') || target.isContentEditable
+      )) {
+        lastEditableFocusAtRef.current = Date.now();
+      }
+      updateViewport();
+    };
+    const applyViewport = () => {
+      const focused = isEditableFocused();
+      const height = currentHeight();
+      const viewportShrunk = restingHeight - height > 120;
+      const keyboardOpen = viewportShrunk && (
+        focused || keyboardOpenRef.current || Capacitor.isNativePlatform()
+      );
+
+      if (!focused && height > restingHeight - 80) {
+        restingHeight = Math.max(window.innerHeight, document.documentElement.clientHeight, height);
+      }
+
+      const root = keyboardRootRef.current;
+      if (root) {
+        const nextTop = keyboardOpen
+          ? `${Math.round(visualViewport?.offsetTop ?? 0)}px`
+          : '0px';
+        const nextHeight = `${Math.round(keyboardOpen ? height : restingHeight)}px`;
+        if (root.style.position !== 'fixed') root.style.position = 'fixed';
+        if (root.style.insetInline !== '0px') root.style.insetInline = '0px';
+        if (root.style.top !== nextTop) root.style.top = nextTop;
+        if (root.style.height !== nextHeight) root.style.height = nextHeight;
+      }
+      if (keyboardOpenRef.current !== keyboardOpen) {
+        setKeyboardOpen(keyboardOpen);
+      }
+      if (keyboardOpenRef.current && !keyboardOpen) {
+        keyboardDismissedAtRef.current = Date.now();
+        requestAnimationFrame(() => window.scrollTo(0, 0));
+      }
+      keyboardOpenRef.current = keyboardOpen;
+    };
+    const updateViewport = () => {
+      if (viewportUpdateFrame) return;
+      viewportUpdateFrame = window.requestAnimationFrame(() => {
+        viewportUpdateFrame = 0;
+        applyViewport();
+      });
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.matches('input, textarea, select') || target.isContentEditable
+      )) {
+        keyboardDismissedAtRef.current = Date.now();
+      }
+      requestAnimationFrame(updateViewport);
+    };
+
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    window.addEventListener('resize', updateViewport);
+    window.addEventListener('orientationchange', updateViewport);
+    visualViewport?.addEventListener('resize', updateViewport);
+    visualViewport?.addEventListener('scroll', updateViewport);
+    updateViewport();
+
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener('resize', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+      visualViewport?.removeEventListener('resize', updateViewport);
+      visualViewport?.removeEventListener('scroll', updateViewport);
+      if (viewportUpdateFrame) window.cancelAnimationFrame(viewportUpdateFrame);
+    };
+  }, []);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -254,6 +355,14 @@ export default function App() {
 
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
       if (dismissTopOverlay()) return;
+      const active = document.activeElement;
+      const isEditable = active instanceof HTMLElement && active.matches('input, textarea, [contenteditable="true"]');
+      const keyboardJustDismissed = Date.now() - keyboardDismissedAtRef.current < 900;
+      const editableFocusedRecently = Date.now() - lastEditableFocusAtRef.current < 1800;
+      if (keyboardOpenRef.current || keyboardJustDismissed || editableFocusedRecently || isEditable) {
+        if (isEditable) active.blur();
+        return;
+      }
       if (canGoBack && typeof window !== 'undefined' && window.history.length > 1) {
         window.history.back();
         return;
@@ -350,7 +459,11 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <AssistantRuntimeProvider runtime={runtime} config={auiConfig}>
-        <div className="h-dvh w-full overflow-hidden bg-[#ffffff] dark:bg-[#171615]">
+        <div
+          ref={keyboardRootRef}
+          data-ci-keyboard-open={keyboardOpen ? 'true' : 'false'}
+          className="h-dvh w-full overflow-hidden bg-[#ffffff] dark:bg-[#0f0f10]"
+        >
           <div className={settingsOpen || guideOpen ? 'hidden' : 'h-full'}>
             <Perplexity
               selectedModel={telemetry.modelId}

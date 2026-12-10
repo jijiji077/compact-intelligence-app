@@ -44,6 +44,18 @@ export const ThreadList: FC = () => {
         <ThreadListSearch value={search} onValueChange={setSearch} />
       )}
       <ThreadListItems searchQuery={hasThreads ? search : ""} />
+      <AuiIf
+        condition={(s) =>
+          !s.threads.isLoading && s.threads.threadIds.length === 0
+        }
+      >
+        <div
+          data-slot="aui_thread-list-empty-start"
+          className="mx-1 rounded-xl border border-dashed border-[#343438] px-3 py-4 text-center text-xs text-[#9e9e9e]"
+        >
+          Your conversations will appear here.
+        </div>
+      </AuiIf>
     </ThreadListRoot>
   );
 };
@@ -68,7 +80,7 @@ export const ThreadListSearch = forwardRef<
         onChange={(event) => onValueChange(event.target.value)}
         aria-label="Search threads"
         placeholder="Search threads"
-        className={cn("h-8 ps-8 text-sm", className)}
+        className={cn("h-11 ps-10 text-sm", className)}
         {...props}
       />
     </div>
@@ -83,7 +95,7 @@ export const ThreadListRoot: FC<
   return (
     <ThreadListPrimitive.Root
       data-slot="aui_thread-list-root"
-      className={cn("flex flex-col gap-0.5", className)}
+      className={cn("flex flex-col gap-2", className)}
       {...props}
     />
   );
@@ -261,7 +273,7 @@ export const ThreadListNew = forwardRef<
         variant="ghost"
         data-slot="aui_thread-list-new"
         className={cn(
-          "hover:bg-muted data-active:bg-muted h-8 justify-start gap-2 rounded-md px-2.5 text-sm font-normal",
+          "hover:bg-muted data-active:bg-muted h-11 justify-start gap-2 rounded-lg px-2.5 text-sm font-normal",
           className,
         )}
         {...props}
@@ -299,7 +311,7 @@ const ThreadListSkeleton: FC = () => {
           key={i}
           aria-hidden="true"
           data-slot="aui_thread-list-skeleton-wrapper"
-          className="flex h-8 items-center px-2.5"
+          className="flex h-11 items-center px-2.5"
         >
           <Skeleton
             data-slot="aui_thread-list-skeleton"
@@ -326,7 +338,7 @@ export const ThreadListItem: FC = () => {
   return (
     <ThreadListItemPrimitive.Root
       data-slot="aui_thread-list-item"
-      className="group hover:bg-muted focus-visible:bg-muted data-active:bg-muted has-focus-visible:bg-muted has-data-[state=open]:bg-muted relative flex h-8 items-center rounded-md transition-colors focus-visible:outline-none"
+      className="group hover:bg-muted focus-visible:bg-muted data-active:bg-muted has-focus-visible:bg-muted has-data-[state=open]:bg-muted relative flex min-h-11 items-center rounded-lg py-0.5 transition-colors focus-visible:outline-none"
     >
       {isRenaming ? (
         <ThreadListItemRename
@@ -339,7 +351,7 @@ export const ThreadListItem: FC = () => {
         <ThreadListItemPrimitive.Trigger
           ref={triggerRef}
           data-slot="aui_thread-list-item-trigger"
-          className="focus-visible:ring-ring/50 flex h-full min-w-0 flex-1 items-center rounded-md px-2.5 text-start text-sm outline-none group-hover:pe-9 group-has-focus-visible:pe-9 group-has-data-[state=open]:pe-9 group-data-active:pe-9 focus-visible:ring-1"
+          className="focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 items-center rounded-lg px-2.5 py-2 text-start text-sm outline-none group-hover:pe-11 group-has-focus-visible:pe-11 group-has-data-[state=open]:pe-11 group-data-active:pe-11 focus-visible:ring-1"
         >
           {isRunning && (
             <Loader2Icon
@@ -350,7 +362,7 @@ export const ThreadListItem: FC = () => {
           )}
           <span
             data-slot="aui_thread-list-item-title"
-            className="min-w-0 flex-1 truncate"
+            className="min-w-0 flex-1 line-clamp-2 break-words whitespace-normal"
           >
             <ThreadListItemPrimitive.Title fallback="New Chat" />
           </span>
@@ -405,7 +417,7 @@ const ThreadListItemRename: FC<{
       data-slot="aui_thread-list-item-rename"
       aria-label="Rename thread"
       value={value}
-      className="h-7 min-w-0 flex-1 ps-2.5 pe-9 text-sm"
+        className="h-10 min-w-0 flex-1 ps-3 pe-10 text-sm"
       onChange={(event) => setValue(event.target.value)}
       onFocus={(event) => {
         if (selectedRef.current) return;
@@ -436,7 +448,7 @@ const ThreadListItemMore: FC<{ onRename: () => void }> = ({ onRename }) => {
           variant="ghost"
           size="icon"
           data-slot="aui_thread-list-item-more"
-          className="data-[state=open]:bg-accent absolute end-1.5 top-1/2 size-6 -translate-y-1/2 p-0 opacity-0 group-hover:opacity-100 group-has-focus-visible:opacity-100 group-data-active:opacity-100 data-[state=open]:opacity-100"
+          className="data-[state=open]:bg-accent absolute end-1 top-1/2 size-10 -translate-y-1/2 p-0 opacity-100 transition-[background-color,color,transform,opacity] duration-150 ease-[var(--ci-ease-out)] active:scale-[0.97] sm:end-1.5 sm:size-8 sm:opacity-0 sm:group-hover:opacity-100 sm:group-has-focus-visible:opacity-100 group-data-active:opacity-100 data-[state=open]:opacity-100 motion-reduce:active:scale-100"
         >
           <MoreHorizontalIcon className="size-3.5" />
           <span className="sr-only">More options</span>
@@ -447,11 +459,11 @@ const ThreadListItemMore: FC<{ onRename: () => void }> = ({ onRename }) => {
         align="start"
         sideOffset={6}
         data-slot="aui_thread-list-item-more-content"
-        className="bg-popover text-popover-foreground data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:animate-out data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-32 overflow-hidden rounded-xl border p-1.5"
+        className="bg-popover text-popover-foreground origin-(--transform-origin) transition-[opacity,translate,scale,transform] duration-150 ease-[var(--ci-ease-out)] data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 z-50 min-w-32 overflow-hidden rounded-xl border p-1.5"
       >
         <ThreadListItemMorePrimitive.Item
           data-slot="aui_thread-list-item-more-item"
-          className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none"
+          className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none select-none"
           onSelect={onRename}
         >
           <PencilIcon className="size-4" />
@@ -460,7 +472,7 @@ const ThreadListItemMore: FC<{ onRename: () => void }> = ({ onRename }) => {
         <ThreadListItemPrimitive.Archive asChild>
           <ThreadListItemMorePrimitive.Item
             data-slot="aui_thread-list-item-more-item"
-            className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none"
+            className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none select-none"
           >
             <ArchiveIcon className="size-4" />
             Archive
@@ -469,7 +481,7 @@ const ThreadListItemMore: FC<{ onRename: () => void }> = ({ onRename }) => {
         <ThreadListItemPrimitive.Delete asChild>
           <ThreadListItemMorePrimitive.Item
             data-slot="aui_thread-list-item-more-item"
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none select-none"
           >
             <TrashIcon className="size-4" />
             Delete

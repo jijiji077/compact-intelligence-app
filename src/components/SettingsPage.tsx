@@ -239,30 +239,30 @@ export const SettingsPage: FC<SettingsPageProps> = ({
     SEARCH_PROVIDERS.find((p) => p.id === settings.webSearch.provider) ?? SEARCH_PROVIDERS[0]!;
 
   const cardClass =
-    'rounded-2xl border border-[#e4e4e7] bg-[#ffffff] p-4 sm:p-5 dark:border-[#38332e] dark:bg-[#23211f]';
+    'ci-glass-card rounded-2xl border border-[#e8e7e7] bg-[#ffffff] p-4 sm:p-5 dark:border-[#343438] dark:bg-[#19191b]';
   const inputClass =
-    'w-full rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3.5 py-2 text-xs text-[#18181b] outline-none focus:border-[#a1a1aa] dark:border-[#3a342f] dark:bg-[#1a1816] dark:text-[#f5f2ed] dark:focus:border-[#6a6258]';
-  const mutedText = 'text-xs text-[#71717a] dark:text-[#9d968d]';
+    'w-full min-h-11 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3.5 py-2 text-[16px] text-[#24232b] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[#007fff] focus:ring-2 focus:ring-[#007fff]/15 sm:text-xs dark:border-[#343438] dark:bg-[#141416] dark:text-[#f6f8fc] dark:focus:border-[#66b2ff]';
+  const mutedText = 'text-xs text-[#7d7c82] dark:text-[#9e9e9e]';
   const pillBtn =
-    'inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-1.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#1d1b19] dark:text-[#ece7df] dark:hover:bg-[#2c2925]';
+    'ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#141416] dark:text-[#ebe9ee] dark:hover:bg-[#25232c]';
   const primaryActive =
-    'border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]';
+    'border-[#007fff] bg-[#007fff] text-white dark:border-[#007fff] dark:bg-[#007fff] dark:text-white';
   const inactiveChoice =
-    'border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] hover:bg-[#e4e4e7] dark:border-[#3a342f] dark:bg-[#1a1816] dark:text-[#c7bfb5] dark:hover:bg-[#2a2724]';
+    'border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#141416] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]';
 
   return (
     <div
       data-slot="settings-page"
-      className="flex h-full flex-col overflow-hidden bg-[#ffffff] text-[#18181b] dark:bg-[#171615] dark:text-[#f5f2ed]"
+      className="ci-chat-surface flex h-full flex-col overflow-hidden bg-[#ffffff] text-[#24232b] dark:bg-[#0f0f10] dark:text-[#f6f8fc]"
     >
       {/* Top Bar */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e4e4e7] bg-[#ffffff] px-4 pt-[calc(0.75rem+var(--ci-safe-top))] pb-3 sm:px-6 dark:border-[#2e2a26] dark:bg-[#1d1b19]/90">
+      <header className="ci-glass flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e8e7e7] bg-[#ffffff] px-4 pt-[calc(0.75rem+var(--ci-safe-top))] pb-3 sm:px-6 dark:border-[#343438] dark:bg-[#141416]/90">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}
             aria-label="Back to chat"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-1.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#f5f2ed] dark:hover:bg-[#2f2c28]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-3 py-1.5 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#f6f8fc] dark:hover:bg-[#25232c]"
           >
             <ArrowLeftIcon className="size-3.5" />
             <span>Back to Chat</span>
@@ -271,7 +271,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
             <h1 className="font-display text-base font-semibold tracking-[-0.02em]">
               {isDev ? 'Runtime & Tool Settings' : 'Settings'}
             </h1>
-            <p className="text-[11px] text-[#71717a] dark:text-[#9d968d]">
+            <p className="text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">
               {isDev
                 ? `${telemetry.modelId} · ${telemetry.isOffline ? 'Offline' : 'Online'} · TTFT ${ttftDisplay} · ${speedDisplay}`
                 : `${telemetry.modelId} · ${telemetry.isOffline ? 'Offline' : 'Online'}`}
@@ -279,7 +279,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {onOpenGuide && (
             <button
               type="button"
@@ -295,10 +295,10 @@ export const SettingsPage: FC<SettingsPageProps> = ({
             type="button"
             aria-pressed={isDev}
             onClick={handleToggleDeveloperMode}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`ci-action inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
               isDev
                 ? primaryActive
-                : 'border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5] dark:hover:bg-[#2f2c28]'
+                : 'border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]'
             }`}
           >
             <Code2Icon className="size-3.5" />
@@ -323,17 +323,20 @@ export const SettingsPage: FC<SettingsPageProps> = ({
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <nav
           aria-label="Settings sections"
-          className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#e4e4e7] bg-[#f4f4f5] px-4 py-2.5 md:w-56 md:flex-col md:border-r md:border-b-0 md:p-4 dark:border-[#2e2a26] dark:bg-[#1a1816]"
+          data-slot="settings-navigation"
+          className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#e8e7e7] bg-[#f0eff2] px-4 py-2.5 md:w-56 md:flex-col md:border-r md:border-b-0 md:p-4 dark:border-[#343438] dark:bg-[#141416]"
         >
           {visibleTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
+              aria-current={activeSection === tab.id ? 'page' : undefined}
+              data-slot="settings-section-link"
               onClick={() => setSection(tab.id)}
-              className={`rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`ci-action min-h-11 shrink-0 rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors ${
                 activeSection === tab.id
-                  ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                  : 'text-[#52525b] hover:bg-[#e4e4e7] dark:text-[#b6afa6] dark:hover:bg-[#262320]'
+                  ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                  : 'text-[#55545e] hover:bg-[#e8e7e7] dark:text-[#c9c6d1] dark:hover:bg-[#25232c]'
               }`}
             >
               {tab.label}
@@ -341,7 +344,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
           ))}
         </nav>
 
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[calc(1.25rem+var(--ci-safe-bottom))] sm:px-6">
+        <main data-slot="settings-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-[calc(1.25rem+var(--ci-safe-bottom))] sm:px-6 [scrollbar-gutter:stable]">
           <div className="mx-auto max-w-4xl space-y-4">
             {error && (
               <div
@@ -368,7 +371,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                 <section className={cardClass}>
                   <h2 className="text-sm font-semibold">Appearance</h2>
                   <p className={mutedText}>
-                    Choose light neutral monochrome, dark charcoal, or match your device setting.
+                    Choose light or dark appearance, or follow your device setting.
                   </p>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {THEME_OPTIONS.map(({ id, label, Icon }) => (
@@ -377,7 +380,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         type="button"
                         aria-pressed={settings.theme === id}
                         onClick={() => settingsStore.setTheme(id)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                        className={`ci-action flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                           settings.theme === id ? primaryActive : inactiveChoice
                         }`}
                       >
@@ -414,7 +417,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                   </div>
 
                   {isDev && probeStatus && (
-                    <p className="mt-3 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2 font-mono text-[11px] dark:border-[#38332e] dark:bg-[#1a1816]">
+                    <p className="mt-3 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 font-mono text-[11px] dark:border-[#343438] dark:bg-[#141416]">
                       {probeStatus}
                     </p>
                   )}
@@ -428,7 +431,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => void telemetryStore.refreshModels()}
-                          className="text-[11px] text-[#71717a] underline-offset-2 hover:underline dark:text-[#9d968d]"
+                          className="text-[11px] text-[#7d7c82] underline-offset-2 hover:underline dark:text-[#9e9e9e]"
                         >
                           Refresh models
                         </button>
@@ -445,7 +448,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       )}
 
                       {telemetry.availableModels.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="ci-button-group mt-3 flex flex-wrap">
                           {telemetry.availableModels.map((id) => (
                             <button
                               key={id}
@@ -474,7 +477,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                               telemetryStore.setBaseUrl(DEFAULT_RUNTIME_URL);
                               void telemetryStore.refreshModels();
                             }}
-                            className="text-[11px] text-[#71717a] underline-offset-2 hover:underline dark:text-[#9d968d]"
+                            className="text-[11px] text-[#7d7c82] underline-offset-2 hover:underline dark:text-[#9e9e9e]"
                           >
                             Use Ollama default
                           </button>
@@ -507,7 +510,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                           llm.serverState === 'ready'
                             ? primaryActive
-                            : 'border border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#c7bfb5]'
+                            : 'border border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] dark:border-[#343438] dark:bg-[#141416] dark:text-[#c9c6d1]'
                         }`}
                       >
                         {llm.serverState === 'ready'
@@ -521,13 +524,13 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                     </div>
 
                     {llm.error && (
-                      <div className="mt-3 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2 text-xs break-words text-[#18181b] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#ece7df]">
+                      <div className="mt-3 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 text-xs break-words text-[#24232b] dark:border-[#343438] dark:bg-[#141416] dark:text-[#ebe9ee]">
                         {llm.error}
                       </div>
                     )}
 
                     {llm.isDownloading ? (
-                      <div className="mt-4 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 dark:border-[#38332e] dark:bg-[#1a1816]">
+                      <div className="mt-4 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 dark:border-[#343438] dark:bg-[#141416]">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="truncate font-medium">
                             {llm.downloadState === 'saving'
@@ -559,9 +562,9 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                             )}
                           </div>
                         </div>
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#e4e4e7] dark:bg-[#2c2925]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#e8e7e7] dark:bg-[#25232c]">
                           <div
-                            className="h-full bg-[#18181b] transition-[width] dark:bg-[#f5f2ed]"
+                            className="h-full bg-[#007fff] transition-[width] dark:bg-[#007fff]"
                             style={{
                               width: `${Math.min(100, Math.max(0, llm.downloadProgress))}%`,
                             }}
@@ -619,7 +622,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                             return (
                               <div
                                 key={model.path}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2 text-xs dark:border-[#38332e] dark:bg-[#1a1816]"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 text-xs dark:border-[#343438] dark:bg-[#141416]"
                               >
                                 <div className="min-w-0">
                                   <div className="truncate font-medium">{model.fileName}</div>
@@ -691,7 +694,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       <button
                         type="button"
                         onClick={() => settingsStore.patch({ developerMode: true })}
-                        className="rounded-full bg-[#18181b] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#27272a] dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
+                        className="rounded-full bg-[#007fff] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#268fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
                       >
                         Turn On
                       </button>
@@ -724,21 +727,21 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       </button>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 font-mono text-xs tabular-nums sm:grid-cols-4 dark:border-[#3a342f] dark:bg-[#1a1816]">
+                    <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 font-mono text-xs tabular-nums sm:grid-cols-4 dark:border-[#343438] dark:bg-[#141416]">
                       <div>
-                        <span className="block text-[10px] text-[#71717a] dark:text-[#9d968d]">NETWORK</span>
+                        <span className="block text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">NETWORK</span>
                         <span>{telemetry.isOffline ? 'Offline' : 'Online'}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-[#71717a] dark:text-[#9d968d]">STATUS</span>
+                        <span className="block text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">STATUS</span>
                         <span>{telemetry.status}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-[#71717a] dark:text-[#9d968d]">TTFT</span>
+                        <span className="block text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">TTFT</span>
                         <span>{ttftDisplay}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-[#71717a] dark:text-[#9d968d]">THROUGHPUT</span>
+                        <span className="block text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">THROUGHPUT</span>
                         <span>{speedDisplay}</span>
                       </div>
                     </div>
@@ -761,8 +764,8 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                             webSearchConfigured
-                              ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                              : 'border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#9d968d]'
+                              ? 'border-[#007fff] bg-[#007fff] text-white dark:border-[#007fff] dark:bg-[#007fff] dark:text-white'
+                              : 'border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] dark:border-[#343438] dark:bg-[#141416] dark:text-[#9e9e9e]'
                           }`}
                         >
                           {webSearchConfigured
@@ -782,7 +785,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                   <div className="mt-4 space-y-3">
                     <div>
                       <span className="mb-1.5 block text-xs font-medium">Search Provider</span>
-                      <div className="grid gap-1.5 sm:grid-cols-4">
+                      <div className="grid gap-3 sm:grid-cols-4">
                         {SEARCH_PROVIDERS.map((p) => (
                           <button
                             key={p.id}
@@ -840,7 +843,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         </label>
                         <div className="flex flex-col gap-2 sm:flex-row">
                           <div className="relative flex-1">
-                            <KeyRoundIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#71717a]" />
+                            <KeyRoundIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#7d7c82]" />
                             <input
                               id="sp-search-apikey"
                               type={showSearchKey ? 'text' : 'password'}
@@ -857,7 +860,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                               type="button"
                               onClick={() => setShowSearchKey((v) => !v)}
                               aria-label={showSearchKey ? 'Hide API key' : 'Show API key'}
-                              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#71717a] hover:text-[#18181b] dark:hover:text-[#f5f2ed]"
+                              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#7d7c82] hover:text-[#24232b] dark:hover:text-[#f6f8fc]"
                             >
                               {showSearchKey ? (
                                 <EyeOffIcon className="size-3.5" />
@@ -893,7 +896,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                         <span>{testingSearch ? 'Testing...' : 'Test Web Search'}</span>
                       </button>
                       {searchProbeStatus && (
-                        <span className="font-mono text-[11px] text-[#52525b] dark:text-[#c7bfb5]">
+                        <span className="font-mono text-[11px] text-[#55545e] dark:text-[#c9c6d1]">
                           {searchProbeStatus}
                         </span>
                       )}
@@ -908,7 +911,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       <p className={`mt-1 leading-relaxed ${mutedText}`}>
                         Nothing runs on hardcoded keywords. On every message, the app sends your conversation, the
                         active system prompt, and only the currently enabled JSON tool schemas below to{' '}
-                        <code className="font-mono text-[#18181b] dark:text-[#f5f2ed]">{telemetry.modelId}</code>. The
+                        <code className="font-mono text-[#24232b] dark:text-[#f6f8fc]">{telemetry.modelId}</code>. The
                         model chooses whether to reply directly or invoke a tool based on tool descriptions, schema, and
                         sampling temperature. Auto tools run cleanly and feed results back to the model; confirmation-gated
                         tools pause until you approve.
@@ -936,14 +939,14 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="font-mono text-xs font-semibold">{entry.name}</span>
-                                  <span className="rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[10px] text-[#52525b] dark:border-[#38332e] dark:text-[#a59f96]">
+                                  <span className="rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[10px] text-[#55545e] dark:border-[#343438] dark:text-[#b4bfce]">
                                     {entry.category}
                                   </span>
-                                  <span className="rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[10px] text-[#52525b] dark:border-[#38332e] dark:text-[#a59f96]">
+                                  <span className="rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[10px] text-[#55545e] dark:border-[#343438] dark:text-[#b4bfce]">
                                     {cfg.requireConfirmation ? 'Confirm-before-run' : 'Auto-execute'}
                                   </span>
                                   {skipReason && cfg.enabled && (
-                                    <span className="rounded-full border border-[#e4e4e7] bg-[#f4f4f5] px-2 py-0.5 text-[10px] text-[#71717a] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#9d968d]">
+                                    <span className="rounded-full border border-[#e8e7e7] bg-[#f0eff2] px-2 py-0.5 text-[10px] text-[#7d7c82] dark:border-[#343438] dark:bg-[#141416] dark:text-[#9e9e9e]">
                                       {skipReason}
                                     </span>
                                   )}
@@ -966,7 +969,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                                     onChange={(e) =>
                                       settingsStore.updateToolConfig(entry.name, { enabled: e.target.checked })
                                     }
-                                    className="size-4 accent-[#18181b] dark:accent-[#f5f2ed]"
+                                    className="size-4 accent-[#24232b] dark:accent-[#f6f8fc]"
                                   />
                                   <span>{cfg.enabled ? 'Enabled' : 'Disabled'}</span>
                                 </label>
@@ -981,7 +984,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                                   className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                                     cfg.requireConfirmation
                                       ? primaryActive
-                                      : 'border-[#e4e4e7] bg-[#f4f4f5] text-[#71717a] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#9d968d]'
+                                      : 'border-[#e8e7e7] bg-[#f0eff2] text-[#7d7c82] dark:border-[#343438] dark:bg-[#141416] dark:text-[#9e9e9e]'
                                   }`}
                                 >
                                   {cfg.requireConfirmation ? 'Confirmation: Required' : 'Confirmation: Auto'}
@@ -989,18 +992,18 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                               </div>
                             </div>
 
-                            <div className="mt-3 space-y-2.5 border-t border-[#e4e4e7] pt-3 dark:border-[#332f2a]">
+                            <div className="mt-3 space-y-2.5 border-t border-[#e8e7e7] pt-3 dark:border-[#303034]">
                               <div className="flex items-center justify-between">
                                 <label
                                   htmlFor={`tool-desc-${entry.name}`}
-                                  className="text-[11px] font-medium text-[#52525b] dark:text-[#c7bfb5]"
+                                  className="text-[11px] font-medium text-[#55545e] dark:text-[#c9c6d1]"
                                 >
                                   Model-visible Tool Description
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => settingsStore.resetToolConfig(entry.name as ToolName)}
-                                  className="text-[11px] text-[#71717a] hover:underline dark:text-[#9d968d]"
+                                  className="text-[11px] text-[#7d7c82] hover:underline dark:text-[#9e9e9e]"
                                 >
                                   Reset tool
                                 </button>
@@ -1019,7 +1022,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleSchema(entry.name)}
-                                className="inline-flex items-center gap-1 text-[11px] text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#f5f2ed]"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#f6f8fc]"
                               >
                                 {schemaOpen ? (
                                   <ChevronDownIcon className="size-3.5" />
@@ -1029,7 +1032,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                                 <span>Parameters JSON Schema</span>
                               </button>
                               {schemaOpen && (
-                                <pre className="overflow-x-auto rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 font-mono text-[11px] whitespace-pre-wrap dark:border-[#3a342f] dark:bg-[#1a1816]">
+                                <pre className="overflow-x-auto rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 font-mono text-[11px] whitespace-pre-wrap dark:border-[#343438] dark:bg-[#141416]">
                                   {JSON.stringify(entry.parametersSchema, null, 2)}
                                 </pre>
                               )}
@@ -1103,14 +1106,14 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       workspace.files.map((file) => (
                         <div
                           key={file.path}
-                          className="flex items-start justify-between gap-3 rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3.5 py-2.5 text-xs dark:border-[#3a342f] dark:bg-[#1a1816]"
+                          className="flex items-start justify-between gap-3 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3.5 py-2.5 text-xs dark:border-[#343438] dark:bg-[#141416]"
                         >
                           <div className="min-w-0">
                             <p className="font-mono font-medium">
                               {file.path}
                               {file.pinned ? ' (pinned)' : ''}
                             </p>
-                            <p className="mt-0.5 line-clamp-2 wrap-break-word text-[#52525b] dark:text-[#c7bfb5]">
+                            <p className="mt-0.5 line-clamp-2 wrap-break-word text-[#55545e] dark:text-[#c9c6d1]">
                               {file.content}
                             </p>
                           </div>
@@ -1118,7 +1121,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                             type="button"
                             aria-label={`Delete file ${file.path}`}
                             onClick={() => workspaceStore.deleteFile(file.path)}
-                            className="shrink-0 rounded p-1 text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#f5f2ed]"
+                            className="shrink-0 rounded p-1 text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#f6f8fc]"
                           >
                             <Trash2Icon className="size-3.5" />
                           </button>
@@ -1150,7 +1153,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                   </div>
 
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 text-xs dark:border-[#3a342f] dark:bg-[#1a1816]">
+                    <div className="rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 text-xs dark:border-[#343438] dark:bg-[#141416]">
                       <p className="font-medium">Timers ({activeTimers.size})</p>
                       {activeTimers.size === 0 ? (
                         <p className={`mt-1 ${mutedText}`}>No timers recorded in this session.</p>
@@ -1176,7 +1179,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       )}
                     </div>
 
-                    <div className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 text-xs dark:border-[#3a342f] dark:bg-[#1a1816]">
+                    <div className="rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 text-xs dark:border-[#343438] dark:bg-[#141416]">
                       <p className="font-medium">
                         Indexed PDFs ({ragState.indexedFiles.length})
                       </p>
@@ -1217,25 +1220,25 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                   <h2 className="text-sm font-semibold">Execution &amp; Decision Pipeline</h2>
                   <ol className={`mt-2 list-inside list-decimal space-y-1.5 ${mutedText}`}>
                     <li>
-                      <strong className="text-[#18181b] dark:text-[#f5f2ed]">Context Assembly:</strong>{' '}
+                      <strong className="text-[#24232b] dark:text-[#f6f8fc]">Context Assembly:</strong>{' '}
                       Collects history messages, attached text/images, PDF RAG excerpts (if attached), and the active{' '}
                       <code className="font-mono">systemPrompt</code>.
                     </li>
                     <li>
-                      <strong className="text-[#18181b] dark:text-[#f5f2ed]">Dynamic Capability Bus:</strong>{' '}
+                      <strong className="text-[#24232b] dark:text-[#f6f8fc]">Dynamic Capability Bus:</strong>{' '}
                       Keeps a frozen 4-tool core prefix (`workspace`, `calculate`, `web_lookup`, `connector`)
                       plus conditional `search_docs` so the KV cache stays warm (~98% reuse)
                       across Google Calendar/Gmail/Drive/Tasks.
                     </li>
                     <li>
-                      <strong className="text-[#18181b] dark:text-[#f5f2ed]">Model Selection &amp; Decoding:</strong>{' '}
+                      <strong className="text-[#24232b] dark:text-[#f6f8fc]">Model Selection &amp; Decoding:</strong>{' '}
                       Sends JSON payload with <code className="font-mono">temperature</code>,{' '}
                       <code className="font-mono">top_p</code>, <code className="font-mono">reasoning_effort</code>,
                       and <code className="font-mono">stream: true</code>; model emits text or fragmented{' '}
                       <code className="font-mono">delta.tool_calls</code>.
                     </li>
                     <li>
-                      <strong className="text-[#18181b] dark:text-[#f5f2ed]">Execution vs Approval Gate:</strong>{' '}
+                      <strong className="text-[#24232b] dark:text-[#f6f8fc]">Execution vs Approval Gate:</strong>{' '}
                       Auto tools execute in worker/bridge and loop back via{' '}
                       <code className="font-mono">role: "tool"</code> (up to <code className="font-mono">maxSteps</code>);
                       confirmation-gated tools pause in <code className="font-mono">ToolCallStatus</code> until you
@@ -1380,7 +1383,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                     <button
                       type="button"
                       onClick={() => settingsStore.setSystemPrompt(DEFAULT_SYSTEM_PROMPT)}
-                      className="text-[11px] text-[#71717a] hover:underline dark:text-[#9d968d]"
+                      className="text-[11px] text-[#7d7c82] hover:underline dark:text-[#9e9e9e]"
                     >
                       Reset
                     </button>
@@ -1427,7 +1430,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                     </p>
                   ) : (
                     <div className="mt-3 space-y-2">
-                      <div className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] px-3 py-2 font-mono text-[11px] dark:border-[#3a342f] dark:bg-[#1a1816]">
+                      <div className="rounded-xl border border-[#e8e7e7] bg-[#f0eff2] px-3 py-2 font-mono text-[11px] dark:border-[#343438] dark:bg-[#141416]">
                         <div>
                           <strong>Time:</strong> {lastDebug.timestamp} · <strong>Thinking:</strong>{' '}
                           {lastDebug.thinkingEnabled ? 'ON' : 'OFF'}
@@ -1442,7 +1445,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                           </div>
                         )}
                       </div>
-                      <pre className="max-h-96 overflow-auto rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 font-mono text-[11px] whitespace-pre-wrap dark:border-[#3a342f] dark:bg-[#1a1816]">
+                      <pre className="max-h-96 overflow-auto rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 font-mono text-[11px] whitespace-pre-wrap dark:border-[#343438] dark:bg-[#141416]">
                         {JSON.stringify(lastDebug.payload, null, 2)}
                       </pre>
                     </div>

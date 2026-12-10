@@ -17,7 +17,7 @@ interface ThinkingIndicatorProps {
 
 /**
  * Pure-CSS state-aware side indicator using alternating logo colors
- * (amber #F59E0B & steel blue #60A5FA) for Thinking / Tool states,
+ * (amber #F59E0B & steel blue #79b7f4) for Thinking / Tool states,
  * a calm breathing emblem during Streaming, and a static logo when Idle.
  */
 export const ThinkingIndicator: FC<ThinkingIndicatorProps> = ({
@@ -50,9 +50,7 @@ export const ThinkingIndicator: FC<ThinkingIndicatorProps> = ({
       aria-label={
         phase === "searching_docs"
           ? "Parsing the document"
-          : phase === "generating"
-            ? "Generating"
-            : "Thinking"
+          : "Thinking"
       }
       className={cn(
         "mt-1.5 flex size-6 shrink-0 items-center justify-center gap-[3px] select-none",

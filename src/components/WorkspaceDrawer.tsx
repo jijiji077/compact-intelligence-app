@@ -63,7 +63,7 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
   const table = useMemo(() => parseCsvTable(content), [content]);
   if (table.headers.length === 0) {
     return (
-      <p className="text-xs text-[#71717a] dark:text-[#9d968d]">
+      <p className="text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
         Empty CSV file. Switch to Edit to add rows.
       </p>
     );
@@ -73,17 +73,17 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
 
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-xl border border-[#e4e4e7] dark:border-[#332f2a]">
+      <div className="overflow-x-auto rounded-xl border border-[#e8e7e7] dark:border-[#303034]">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="bg-[#f4f4f5] text-[#18181b] dark:bg-[#1a1816] dark:text-[#f5f2ed]">
+          <thead className="bg-[#f0eff2] text-[#24232b] dark:bg-[#141416] dark:text-[#f6f8fc]">
             <tr>
-              <th className="border-b border-[#e4e4e7] px-2.5 py-1.5 font-mono text-[10px] text-[#71717a] dark:border-[#332f2a] dark:text-[#9d968d]">
+              <th className="border-b border-[#e8e7e7] px-2.5 py-1.5 font-mono text-[10px] text-[#7d7c82] dark:border-[#303034] dark:text-[#9e9e9e]">
                 #
               </th>
               {table.headers.map((header, idx) => (
                 <th
                   key={`${header}-${idx}`}
-                  className="border-b border-[#e4e4e7] px-2.5 py-1.5 font-semibold whitespace-nowrap dark:border-[#332f2a]"
+                  className="border-b border-[#e8e7e7] px-2.5 py-1.5 font-semibold whitespace-nowrap dark:border-[#303034]"
                 >
                   {header}
                 </th>
@@ -94,9 +94,9 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
             {table.rows.map((row, rowIdx) => (
               <tr
                 key={rowIdx}
-                className="odd:bg-[#ffffff] even:bg-[#fafafa] dark:odd:bg-[#23211f] dark:even:bg-[#1e1c1a]"
+                className="odd:bg-[#ffffff] even:bg-[#f4f6f9] dark:odd:bg-[#19191b] dark:even:bg-[#141416]"
               >
-                <td className="border-b border-[#e4e4e7]/70 px-2.5 py-1.5 font-mono text-[10px] text-[#71717a] tabular-nums dark:border-[#332f2a]/70 dark:text-[#9d968d]">
+                <td className="border-b border-[#e8e7e7]/70 px-2.5 py-1.5 font-mono text-[10px] text-[#7d7c82] tabular-nums dark:border-[#303034]/70 dark:text-[#9e9e9e]">
                   {rowIdx + 1}
                 </td>
                 {row.map((cell, colIdx) => {
@@ -104,7 +104,7 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
                   return (
                     <td
                       key={colIdx}
-                      className={`border-b border-[#e4e4e7]/70 px-2.5 py-1.5 whitespace-nowrap dark:border-[#332f2a]/70 ${
+                      className={`border-b border-[#e8e7e7]/70 px-2.5 py-1.5 whitespace-nowrap dark:border-[#303034]/70 ${
                         isNumeric ? 'text-right font-mono tabular-nums' : ''
                       }`}
                     >
@@ -116,9 +116,9 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
             ))}
           </tbody>
           {hasNumericSummary && (
-            <tfoot className="bg-[#f4f4f5] font-medium text-[#18181b] dark:bg-[#1a1816] dark:text-[#f5f2ed]">
+            <tfoot className="bg-[#f0eff2] font-medium text-[#24232b] dark:bg-[#141416] dark:text-[#f6f8fc]">
               <tr>
-                <td className="px-2.5 py-1.5 font-mono text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                <td className="px-2.5 py-1.5 font-mono text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                   Sum
                 </td>
                 {table.numericSummaries.map((summary, idx) => (
@@ -134,7 +134,7 @@ const CsvViewer: FC<{ content: string }> = ({ content }) => {
           )}
         </table>
       </div>
-      <p className="text-[11px] text-[#71717a] dark:text-[#9d968d]">
+      <p className="text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">
         {table.rows.length} row{table.rows.length === 1 ? '' : 's'} · {table.headers.length} column
         {table.headers.length === 1 ? '' : 's'}
       </p>
@@ -175,8 +175,8 @@ const InteractiveMarkdownViewer: FC<{ file: WorkspaceFile }> = ({ file }) => {
   return (
     <div className="space-y-3">
       {checklistItems.length > 0 && (
-        <div className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5]/70 p-2.5 dark:border-[#332f2a] dark:bg-[#1a1816]">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[#52525b] dark:text-[#a59f96]">
+        <div className="rounded-xl border border-[#e8e7e7] bg-[#f0eff2]/70 p-2.5 dark:border-[#303034] dark:bg-[#141416]">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[#55545e] dark:text-[#b4bfce]">
             <span>Interactive Checklist</span>
             <span className="tabular-nums">
               {checklistItems.filter((i) => i.checked).length}/{checklistItems.length} done
@@ -192,18 +192,18 @@ const InteractiveMarkdownViewer: FC<{ file: WorkspaceFile }> = ({ file }) => {
                   workspaceStore.saveFile(file.path, updated);
                   void warmLocalPrefixCache();
                 }}
-                className="flex w-full items-start gap-2 rounded-lg px-2 py-1 text-left text-xs transition-colors hover:bg-[#ffffff] dark:hover:bg-[#23211f]"
+                className="flex w-full items-start gap-2 rounded-lg px-2 py-1 text-left text-xs transition-colors hover:bg-[#ffffff] dark:hover:bg-[#19191b]"
               >
                 {item.checked ? (
-                  <CheckCircle2Icon className="mt-0.5 size-3.5 shrink-0 text-[#18181b] dark:text-[#f5f2ed]" />
+                  <CheckCircle2Icon className="mt-0.5 size-3.5 shrink-0 text-[#24232b] dark:text-[#f6f8fc]" />
                 ) : (
-                  <CircleIcon className="mt-0.5 size-3.5 shrink-0 text-[#71717a] dark:text-[#9d968d]" />
+                  <CircleIcon className="mt-0.5 size-3.5 shrink-0 text-[#7d7c82] dark:text-[#9e9e9e]" />
                 )}
                 <span
                   className={
                     item.checked
-                      ? 'text-[#71717a] line-through dark:text-[#8c857c]'
-                      : 'text-[#18181b] dark:text-[#f1ede7]'
+                      ? 'text-[#7d7c82] line-through dark:text-[#9e9e9e]'
+                      : 'text-[#24232b] dark:text-[#ebe9ee]'
                   }
                 >
                   {item.text}
@@ -214,7 +214,7 @@ const InteractiveMarkdownViewer: FC<{ file: WorkspaceFile }> = ({ file }) => {
         </div>
       )}
 
-      <div className="prose prose-sm dark:prose-invert max-w-none wrap-break-word text-[#18181b] dark:text-[#ece7df]">
+      <div className="prose prose-sm dark:prose-invert max-w-none wrap-break-word text-[#24232b] dark:text-[#ebe9ee]">
         <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={katexPlugins}>
           {preprocessMath(file.content)}
         </ReactMarkdown>
@@ -325,35 +325,36 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
   };
 
   const pillBtn =
-    'inline-flex items-center gap-1 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-1 text-[11px] font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#ece7df] dark:hover:bg-[#2c2925]';
+    'ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#ffffff] px-3 py-2 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#f0eff2] dark:border-[#343438] dark:bg-[#141416] dark:text-[#ebe9ee] dark:hover:bg-[#25232c]';
 
   return (
     <aside
       data-slot="workspace-drawer"
-      className="fixed inset-0 z-40 flex flex-col bg-[#ffffff] pt-[var(--ci-safe-top)] pb-[var(--ci-safe-bottom)] text-[#18181b] lg:static lg:z-auto lg:h-full lg:w-[440px] lg:shrink-0 lg:border-l lg:border-[#e4e4e7] lg:pt-0 lg:pb-0 xl:w-[500px] dark:bg-[#171615] dark:text-[#f5f2ed] dark:lg:border-[#38332e]"
+      aria-label="Workspace"
+      className="ci-glass ci-chat-surface fixed inset-0 z-40 flex flex-col bg-[#ffffff] pt-[var(--ci-safe-top)] pb-[var(--ci-safe-bottom)] text-[#24232b] lg:static lg:z-auto lg:h-full lg:w-[440px] lg:shrink-0 lg:border-l lg:border-[#e8e7e7] lg:pt-0 lg:pb-0 xl:w-[500px] dark:bg-[#0f0f10] dark:text-[#f6f8fc] dark:lg:border-[#343438]"
     >
       {/* Top Bar */}
-      <header className="flex items-center justify-between gap-2 border-b border-[#e4e4e7] px-3.5 py-2.5 dark:border-[#38332e]">
+      <header className="ci-glass flex items-center justify-between gap-2 border-b border-[#e8e7e7] px-3.5 py-2.5 dark:border-[#343438]">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="ci-button-group flex flex-wrap items-center">
             <div
               role="tablist"
               aria-label="Workspace views"
-              className="inline-flex rounded-full border border-[#e4e4e7] bg-[#f4f4f5] p-0.5 dark:border-[#38332e] dark:bg-[#24211d]"
+              className="inline-flex rounded-full border border-[#e8e7e7] bg-[#f0eff2] p-0.5 dark:border-[#343438] dark:bg-[#19191b]"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={currentTab === 'files'}
                 onClick={() => setTab('files')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors ${
                   currentTab === 'files'
-                    ? 'bg-[#ffffff] text-[#18181b] shadow-xs dark:bg-[#1a1816] dark:text-[#f5f2ed]'
-                    : 'text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#ece7df]'
+                    ? 'bg-[#ffffff] text-[#24232b] shadow-xs dark:bg-[#141416] dark:text-[#f6f8fc]'
+                    : 'text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#ebe9ee]'
                 }`}
               >
                 <span>Workspace</span>
-                <span className="rounded-full bg-[#e4e4e7] px-1.5 py-0.25 text-[10px] text-[#52525b] tabular-nums dark:bg-[#38332e] dark:text-[#d5cec2]">
+                <span className="rounded-full bg-[#e8e7e7] px-1.5 py-0.25 text-[10px] text-[#55545e] tabular-nums dark:bg-[#343438] dark:text-[#c9c6d1]">
                   {workspace.files.length}
                 </span>
               </button>
@@ -362,15 +363,15 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                 role="tab"
                 aria-selected={currentTab === 'connections'}
                 onClick={() => setTab('connections')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors ${
                   currentTab === 'connections'
-                    ? 'bg-[#ffffff] text-[#18181b] shadow-xs dark:bg-[#1a1816] dark:text-[#f5f2ed]'
-                    : 'text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#ece7df]'
+                    ? 'bg-[#ffffff] text-[#24232b] shadow-xs dark:bg-[#141416] dark:text-[#f6f8fc]'
+                    : 'text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#ebe9ee]'
                 }`}
               >
                 <span
                   className={`size-1.5 rounded-full ${
-                    activeConnectorCount > 0 ? 'bg-emerald-500' : 'bg-[#a1a1aa] dark:bg-[#6b655e]'
+                    activeConnectorCount > 0 ? 'bg-emerald-500' : 'bg-[#9e9e9e] dark:bg-[#8494a6]'
                   }`}
                   aria-hidden="true"
                 />
@@ -384,7 +385,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
             </div>
           </div>
           {currentTab === 'files' && workspace.linkedFolderName && (
-            <p className="mt-1 truncate text-[10px] text-[#71717a] dark:text-[#9d968d]">
+            <p className="mt-1 truncate text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
               Linked folder: {workspace.linkedFolderName}
             </p>
           )}
@@ -394,7 +395,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close workspace"
-          className="flex size-8 items-center justify-center rounded-full text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#a59f96] dark:hover:bg-[#2c2925] dark:hover:text-[#f5f2ed]"
+          className="ci-action flex size-11 items-center justify-center rounded-full text-[#55545e] transition-colors hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#b4bfce] dark:hover:bg-[#25232c] dark:hover:text-[#f6f8fc] lg:size-9"
         >
           <XIcon className="size-4" />
         </button>
@@ -408,7 +409,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
         <>
 
       {/* Toolbar: New, Import (Phone+Mac), Link Local Folder (Desktop Chromium) */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#e4e4e7] bg-[#fafafa] px-3.5 py-2 dark:border-[#38332e] dark:bg-[#1d1b19]">
+      <div className="ci-button-group flex flex-wrap items-center border-b border-[#e8e7e7] bg-[#f4f6f9] px-3.5 py-2 dark:border-[#343438] dark:bg-[#141416]">
         <button
           type="button"
           onClick={() => setCreatingNew((v) => !v)}
@@ -458,14 +459,14 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
             <button
               type="button"
               onClick={() => workspaceStore.disconnectLocalFolder()}
-              className="rounded-full px-2 py-0.5 text-[10px] text-[#71717a] hover:underline dark:text-[#9d968d]"
+              className="ci-action inline-flex min-h-11 items-center justify-center rounded-full px-3 text-xs text-[#7d7c82] hover:underline dark:text-[#9e9e9e]"
             >
               Unlink
             </button>
           </>
         )}
         {(statusNote || workspace.lastError) && (
-          <span className="ml-auto text-[11px] text-[#52525b] dark:text-[#c7bfb5]">
+          <span className="ml-auto text-[11px] text-[#55545e] dark:text-[#c9c6d1]">
             {statusNote ?? workspace.lastError}
           </span>
         )}
@@ -473,7 +474,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
 
       {/* Quick Inline File Creator */}
       {creatingNew && (
-        <div className="flex items-center gap-2 border-b border-[#e4e4e7] bg-[#f4f4f5] px-3.5 py-2 dark:border-[#38332e] dark:bg-[#23211f]">
+        <div className="flex items-center gap-2 border-b border-[#e8e7e7] bg-[#f0eff2] px-3.5 py-2 dark:border-[#343438] dark:bg-[#19191b]">
           <input
             type="text"
             value={newFileName}
@@ -482,12 +483,12 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
               if (e.key === 'Enter') handleCreateFile();
             }}
             placeholder="brief.md, expenses.csv, or widget.html"
-            className="min-w-0 flex-1 rounded-xl border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-1 text-xs outline-none dark:border-[#38332e] dark:bg-[#171615]"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 text-[16px] outline-none focus:border-[#007fff] focus:ring-2 focus:ring-[#007fff]/15 sm:text-xs dark:border-[#343438] dark:bg-[#0f0f10]"
           />
           <button
             type="button"
             onClick={handleCreateFile}
-            className="rounded-full bg-[#18181b] px-3 py-1 text-xs font-medium text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]"
+            className="ci-action inline-flex min-h-11 items-center justify-center rounded-full bg-[#007fff] px-4 text-xs font-medium text-white dark:bg-[#007fff] dark:text-white"
           >
             Create
           </button>
@@ -496,10 +497,10 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
 
       {/* Live Active Cowork Plan Strip */}
       {activePlan && activePlan.steps.length > 0 && (
-        <div className="border-b border-[#e4e4e7] bg-[#fafafa] px-3.5 py-2 dark:border-[#38332e] dark:bg-[#1a1816]">
+        <div className="border-b border-[#e8e7e7] bg-[#f4f6f9] px-3.5 py-2 dark:border-[#343438] dark:bg-[#141416]">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs font-semibold">{activePlan.goal}</span>
-            <span className="shrink-0 text-[10px] text-[#71717a] tabular-nums dark:text-[#9d968d]">
+            <span className="shrink-0 text-[10px] text-[#7d7c82] tabular-nums dark:text-[#9e9e9e]">
               {activePlan.steps.filter((s) => s.status === 'done').length}/{activePlan.steps.length}
             </span>
           </div>
@@ -507,14 +508,14 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
             {activePlan.steps.map((step, idx) => (
               <span
                 key={`${step.title}-${idx}`}
-                className="inline-flex items-center gap-1 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2 py-0.5 text-[10px] dark:border-[#332f2a] dark:bg-[#23211f]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#e8e7e7] bg-[#ffffff] px-2 py-0.5 text-[10px] dark:border-[#303034] dark:bg-[#19191b]"
               >
                 {step.status === 'done' ? (
-                  <CheckCircle2Icon className="size-2.5 text-[#18181b] dark:text-[#f5f2ed]" />
+                  <CheckCircle2Icon className="size-2.5 text-[#24232b] dark:text-[#f6f8fc]" />
                 ) : step.status === 'active' ? (
-                  <Loader2Icon className="size-2.5 animate-spin text-[#18181b] dark:text-[#f5f2ed]" />
+                  <Loader2Icon className="size-2.5 animate-spin text-[#24232b] dark:text-[#f6f8fc]" />
                 ) : (
-                  <CircleIcon className="size-2.5 text-[#71717a] dark:text-[#9d968d]" />
+                  <CircleIcon className="size-2.5 text-[#7d7c82] dark:text-[#9e9e9e]" />
                 )}
                 <span className={step.status === 'done' ? 'line-through opacity-70' : ''}>
                   {step.title}
@@ -527,7 +528,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
 
       {/* File Selector Chips */}
       {workspace.files.length > 0 && (
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#e4e4e7] px-3.5 py-2 dark:border-[#38332e]">
+        <div className="flex gap-1.5 overflow-x-auto border-b border-[#e8e7e7] px-3.5 py-2 dark:border-[#343438]">
           {workspace.files.map((file) => {
             const selected = activeFile?.path === file.path;
             return (
@@ -538,10 +539,10 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   workspaceStore.selectFile(file.path);
                   setViewMode((prev) => (prev === 'edit' ? 'preview' : prev));
                 }}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                className={`ci-action inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs transition-colors ${
                   selected
-                    ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                    : 'border-[#e4e4e7] bg-[#f4f4f5] text-[#52525b] hover:bg-[#e4e4e7] dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#c7bfb5]'
+                    ? 'border-[#007fff] bg-[#007fff] text-white dark:border-[#007fff] dark:bg-[#007fff] dark:text-white'
+                    : 'border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#19191b] dark:text-[#c9c6d1]'
                 }`}
               >
                 <FileKindIcon kind={file.kind} className="size-3 shrink-0" />
@@ -558,7 +559,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
         {!activeFile ? (
           <div className="flex h-full flex-col items-center justify-center px-4 text-center">
             <p className="text-sm font-medium">No deliverables or workspace files yet</p>
-            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#71717a] dark:text-[#9d968d]">
+            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#7d7c82] dark:text-[#9e9e9e]">
               Ask Terminus 1 to create a Markdown brief, CSV expense table, checklist, or interactive HTML artifact — or import local files above to work offline.
             </p>
           </div>
@@ -571,23 +572,23 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   <span className="truncate font-mono text-xs font-semibold">
                     {activeFile.path}
                   </span>
-                  <span className="rounded-full border border-[#e4e4e7] px-2 py-0.5 text-[10px] uppercase text-[#71717a] dark:border-[#38332e] dark:text-[#9d968d]">
+                  <span className="rounded-full border border-[#e8e7e7] px-2 py-0.5 text-[10px] uppercase text-[#7d7c82] dark:border-[#343438] dark:text-[#9e9e9e]">
                     {activeFile.kind}
                   </span>
                 </div>
-                <span className="text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                <span className="text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                   Updated {formatUpdatedLabel(activeFile.updatedAt)} · {activeFile.content.length} chars
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 rounded-full border border-[#e4e4e7] p-0.5 dark:border-[#38332e]">
+              <div className="flex items-center gap-1 rounded-full border border-[#e8e7e7] p-0.5 dark:border-[#343438]">
                 <button
                   type="button"
                   onClick={() => setViewMode('preview')}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                     effectiveViewMode === 'preview'
-                      ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                      : 'text-[#71717a] dark:text-[#9d968d]'
+                      ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                      : 'text-[#7d7c82] dark:text-[#9e9e9e]'
                   }`}
                 >
                   <EyeIcon className="size-3" />
@@ -598,8 +599,8 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   onClick={() => setViewMode('source')}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                     effectiveViewMode === 'source'
-                      ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                      : 'text-[#71717a] dark:text-[#9d968d]'
+                      ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                      : 'text-[#7d7c82] dark:text-[#9e9e9e]'
                   }`}
                 >
                   <Code2Icon className="size-3" />
@@ -613,8 +614,8 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   }}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                     effectiveViewMode === 'edit'
-                      ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                      : 'text-[#71717a] dark:text-[#9d968d]'
+                      ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                      : 'text-[#7d7c82] dark:text-[#9e9e9e]'
                   }`}
                 >
                   <PencilIcon className="size-3" />
@@ -629,7 +630,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   value={draftText}
                   onChange={(e) => setDraftState({ path: activeFile.path, text: e.target.value })}
                   rows={16}
-                  className="w-full rounded-xl border border-[#e4e4e7] bg-[#ffffff] p-3 font-mono text-xs leading-relaxed outline-none focus:border-[#a1a1aa] dark:border-[#38332e] dark:bg-[#23211f]"
+                  className="w-full rounded-xl border border-[#e8e7e7] bg-[#ffffff] p-3 font-mono text-xs leading-relaxed outline-none focus:border-[#9e9e9e] dark:border-[#343438] dark:bg-[#19191b]"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -645,14 +646,14 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleSaveEdit}
-                    className="rounded-full bg-[#18181b] px-3.5 py-1 text-xs font-medium text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]"
+                    className="rounded-full bg-[#007fff] px-3.5 py-1 text-xs font-medium text-white dark:bg-[#007fff] dark:text-white"
                   >
                     Save File
                   </button>
                 </div>
               </div>
             ) : effectiveViewMode === 'source' ? (
-              <pre className="overflow-x-auto rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-[#332f2a] dark:bg-[#23211f]">
+              <pre className="overflow-x-auto rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-[#303034] dark:bg-[#19191b]">
                 {activeFile.content}
               </pre>
             ) : activeFile.kind === 'csv' ? (
@@ -662,12 +663,12 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                 sandbox="allow-scripts"
                 srcDoc={activeFile.content}
                 title={activeFile.path}
-                className="h-[420px] w-full rounded-xl border border-[#e4e4e7] bg-white dark:border-[#38332e]"
+                className="h-[420px] w-full rounded-xl border border-[#e8e7e7] bg-white dark:border-[#343438]"
               />
             ) : activeFile.kind === 'markdown' ? (
               <InteractiveMarkdownViewer file={activeFile} />
             ) : (
-              <pre className="overflow-x-auto rounded-xl border border-[#e4e4e7] bg-[#f4f4f5] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-[#332f2a] dark:bg-[#23211f]">
+              <pre className="overflow-x-auto rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-[#303034] dark:bg-[#19191b]">
                 {activeFile.content}
               </pre>
             )}
@@ -677,8 +678,8 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
 
       {/* Bottom File Actions */}
       {activeFile && (
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e4e4e7] bg-[#fafafa] px-3.5 py-2.5 dark:border-[#38332e] dark:bg-[#1d1b19]">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8e7e7] bg-[#f4f6f9] px-3.5 py-2.5 dark:border-[#343438] dark:bg-[#141416]">
+          <div className="ci-button-group flex flex-wrap items-center">
             <button
               type="button"
               onClick={() => {
@@ -687,8 +688,8 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
               }}
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 activeFile.pinned
-                  ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f5f2ed] dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                  : 'border-[#e4e4e7] bg-[#ffffff] text-[#18181b] hover:bg-[#f4f4f5] dark:border-[#38332e] dark:bg-[#1a1816] dark:text-[#ece7df]'
+                  ? 'border-[#007fff] bg-[#007fff] text-white dark:border-[#007fff] dark:bg-[#007fff] dark:text-white'
+                  : 'border-[#e8e7e7] bg-[#ffffff] text-[#24232b] hover:bg-[#f0eff2] dark:border-[#343438] dark:bg-[#141416] dark:text-[#ebe9ee]'
               }`}
             >
               <PinIcon className="size-3" />
@@ -730,7 +731,7 @@ export const WorkspaceDrawer: FC<WorkspaceDrawerProps> = ({
                 void warmLocalPrefixCache();
               }}
               aria-label={`Delete ${activeFile.path}`}
-              className="inline-flex items-center justify-center rounded-full border border-[#e4e4e7] p-1.5 text-[#71717a] transition-colors hover:border-red-300 hover:text-red-600 dark:border-[#38332e] dark:text-[#9d968d] dark:hover:border-red-900 dark:hover:text-red-300"
+              className="inline-flex items-center justify-center rounded-full border border-[#e8e7e7] p-1.5 text-[#7d7c82] transition-colors hover:border-red-300 hover:text-red-600 dark:border-[#343438] dark:text-[#9e9e9e] dark:hover:border-red-900 dark:hover:text-red-300"
             >
               <Trash2Icon className="size-3.5" />
             </button>

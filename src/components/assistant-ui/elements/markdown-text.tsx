@@ -78,12 +78,13 @@ function MarkdownTable({
 
   return (
     <figure className="border-foreground/10 rounded-document my-3 border">
-      <div className="border-foreground/10 bg-foreground/[0.025] dark:bg-foreground/[0.04] rounded-t-document flex h-9 items-center justify-between border-b px-3">
+      <div data-slot="markdown-table-header" className="border-foreground/10 bg-foreground/[0.025] dark:bg-foreground/[0.04] rounded-t-document flex min-h-9 items-center justify-between border-b px-3">
         <span className="text-muted-foreground font-mono text-[11px] [font-variant-ligatures:none]">
           table
         </span>
         <button
           type="button"
+          data-slot="markdown-table-copy"
           onClick={copy}
           aria-label="Copy table as markdown"
           className="text-muted-foreground hover:text-foreground rounded-control grid size-6 place-items-center transition-colors"
@@ -147,7 +148,7 @@ export const loadKatexPlugins = () => {
   katexLoad ??= import("rehype-katex").then(
     (mod) => {
       katexPlugins = [
-        [mod.default, { strict: "ignore", errorColor: "#F97316" }],
+        [mod.default, { strict: "ignore", errorColor: "#78b7f1" }],
       ];
       return katexPlugins;
     },

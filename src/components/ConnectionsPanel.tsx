@@ -48,11 +48,11 @@ export const ConnectionsPanel: FC = () => {
     typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:4173';
 
   const cardClass =
-    'rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-3 text-xs dark:border-[#38332e] dark:bg-[#1d1b19]';
+    'ci-glass-card rounded-2xl border border-[#e8e7e7] bg-[#f4f6f9] p-4 text-sm dark:border-[#343438] dark:bg-[#141416] sm:p-5';
   const inputClass =
-    'w-full rounded-xl border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-1.5 text-xs outline-none focus:border-[#a1a1aa] dark:border-[#38332e] dark:bg-[#171615]';
+    'w-full min-h-11 rounded-xl border border-[#e8e7e7] bg-[#ffffff] px-3 py-2 text-[16px] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[#007fff] focus:ring-2 focus:ring-[#007fff]/15 sm:text-xs dark:border-[#343438] dark:bg-[#0f0f10]';
   const pillBtn =
-    'inline-flex items-center gap-1 rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-1 text-[11px] font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-50 dark:border-[#38332e] dark:bg-[#23211f] dark:text-[#ece7df] dark:hover:bg-[#2c2925]';
+    'ci-action inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#e8e7e7] bg-[#ffffff] px-3 py-2 text-xs font-medium text-[#24232b] transition-colors hover:bg-[#f0eff2] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#343438] dark:bg-[#19191b] dark:text-[#ebe9ee] dark:hover:bg-[#25232c]';
 
   const handleGoogleSignIn = async () => {
     setGoogleBusy(true);
@@ -137,24 +137,24 @@ export const ConnectionsPanel: FC = () => {
         : ['Calendar CRUD', 'Gmail Read/Draft', 'Google Tasks', 'Drive Export', 'Contacts'];
 
   return (
-    <div className="space-y-4">
+    <div data-slot="connections-panel" className="space-y-4">
       {/* 1. Google & Calendar Connections (Progressive Simplicity) */}
       <section className={cardClass}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-xs font-semibold">Google &amp; Calendar</h3>
+              <h3 className="text-sm font-semibold leading-tight">Google &amp; Calendar</h3>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                className={`inline-flex min-h-7 items-center rounded-full px-2.5 py-1 text-[10px] font-medium ${
                   googleConnected
-                    ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                    : 'border border-[#e4e4e7] text-[#71717a] dark:border-[#38332e] dark:text-[#9d968d]'
+                    ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                    : 'border border-[#e8e7e7] text-[#7d7c82] dark:border-[#343438] dark:text-[#9e9e9e]'
                 }`}
               >
                 {badgeText}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#71717a] dark:text-[#9d968d]">
+            <p className="mt-1 max-w-prose text-xs leading-relaxed text-[#7d7c82] dark:text-[#9e9e9e]">
               Grant permission once for Calendar bookings, Gmail, Tasks, Drive, and Contacts.
             </p>
           </div>
@@ -162,19 +162,19 @@ export const ConnectionsPanel: FC = () => {
 
         {googleConnected ? (
           <div className="mt-3 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-2 dark:border-[#38332e] dark:bg-[#171615]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e8e7e7] bg-[#ffffff] px-2.5 py-2 dark:border-[#343438] dark:bg-[#0f0f10]">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 font-medium">
                   <CheckIcon className="size-3.5 shrink-0" />
                   <span className="truncate">{accountSummary}</span>
                 </div>
                 {expiresInMins !== null && (
-                  <p className="text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                  <p className="text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                     Session token valid ~{expiresInMins} min
                   </p>
                 )}
                 {mode === 'bridge' && (
-                  <p className="truncate font-mono text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                  <p className="truncate font-mono text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                     {connectors.google.bridgeUrl}
                   </p>
                 )}
@@ -196,7 +196,7 @@ export const ConnectionsPanel: FC = () => {
               {activeCaps.map((cap) => (
                 <span
                   key={cap}
-                  className="rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#52525b] dark:border-[#38332e] dark:bg-[#171615] dark:text-[#c7bfb5]"
+                  className="rounded-full border border-[#e8e7e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#55545e] dark:border-[#343438] dark:bg-[#0f0f10] dark:text-[#c9c6d1]"
                 >
                   {cap}
                 </span>
@@ -204,13 +204,13 @@ export const ConnectionsPanel: FC = () => {
             </div>
 
             {mode === 'oauth' && (
-              <label className="flex items-center justify-between gap-2 text-[11px] text-[#52525b] dark:text-[#c7bfb5]">
+              <label className="flex items-center justify-between gap-2 text-[11px] text-[#55545e] dark:text-[#c9c6d1]">
                 <span>Require confirmation for adding/completing Tasks</span>
                 <input
                   type="checkbox"
                   checked={connectors.confirmTasksMutation}
                   onChange={(e) => connectorStore.setConfirmTasksMutation(e.target.checked)}
-                  className="accent-[#18181b] dark:accent-[#f5f2ed]"
+                  className="accent-[#24232b] dark:accent-[#f6f8fc]"
                 />
               </label>
             )}
@@ -221,7 +221,7 @@ export const ConnectionsPanel: FC = () => {
               {['Calendar', 'Gmail', 'Google Tasks', 'Drive', 'Contacts'].map((item) => (
                 <span
                   key={item}
-                  className="rounded-full border border-[#e4e4e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#52525b] dark:border-[#38332e] dark:bg-[#171615] dark:text-[#c7bfb5]"
+                  className="rounded-full border border-[#e8e7e7] bg-[#ffffff] px-2 py-0.5 text-[10px] text-[#55545e] dark:border-[#343438] dark:bg-[#0f0f10] dark:text-[#c9c6d1]"
                 >
                   {item}
                 </span>
@@ -239,7 +239,7 @@ export const ConnectionsPanel: FC = () => {
                   setShowMacSetup(true);
                 }
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#18181b] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#27272a] disabled:opacity-50 dark:bg-[#f5f2ed] dark:text-[#1b1713] dark:hover:bg-white"
+              className="ci-action flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#007fff] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#268fff] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
             >
               {googleBusy ? (
                 <Loader2Icon className="size-3.5 animate-spin" />
@@ -253,20 +253,20 @@ export const ConnectionsPanel: FC = () => {
               data-slot="toggle-mac-setup"
               aria-expanded={showMacSetup}
               onClick={() => setShowMacSetup((v) => !v)}
-              className="inline-flex items-center gap-1 text-[11px] text-[#71717a] transition-colors hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#ece7df]"
+              className="ci-action inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-left text-xs text-[#7d7c82] transition-colors hover:bg-[#f0eff2] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:bg-[#19191b] dark:hover:text-[#ebe9ee]"
             >
               {showMacSetup ? (
                 <ChevronDownIcon className="size-3.5" />
               ) : (
                 <ChevronRightIcon className="size-3.5" />
               )}
-              <span>Mac &amp; Developer options (Local Bridge, .ics, Custom OAuth)</span>
+              <span className="min-w-0 flex-1 text-left leading-snug">Mac &amp; Developer options (Local Bridge, .ics, Custom OAuth)</span>
             </button>
 
             {showMacSetup && (
               <div className="space-y-2.5 pt-0.5">
                 {!bundledClientId && !clientIdInput.trim() && (
-                  <p className="rounded-lg border border-[#e4e4e7] bg-[#ffffff] px-2.5 py-2 text-[11px] leading-relaxed text-[#52525b] dark:border-[#38332e] dark:bg-[#171615] dark:text-[#c7bfb5]">
+                  <p className="rounded-lg border border-[#e8e7e7] bg-[#ffffff] px-2.5 py-2 text-[11px] leading-relaxed text-[#55545e] dark:border-[#343438] dark:bg-[#0f0f10] dark:text-[#c9c6d1]">
                     This local dev build has no app-wide <code>VITE_GOOGLE_CLIENT_ID</code> yet. Use a 30s Bridge or <code>.ics</code> file below, or set <code>VITE_GOOGLE_CLIENT_ID</code> in <code>.env.local</code> for 1-click Google Allow prompts.
                   </p>
                 )}
@@ -274,7 +274,7 @@ export const ConnectionsPanel: FC = () => {
                 <div
                   role="tablist"
                   aria-label="Google connection method"
-                  className="grid grid-cols-3 gap-1 rounded-full border border-[#e4e4e7] bg-[#ffffff] p-0.5 dark:border-[#38332e] dark:bg-[#171615]"
+                  className="grid grid-cols-3 gap-1 rounded-full border border-[#e8e7e7] bg-[#ffffff] p-0.5 dark:border-[#343438] dark:bg-[#0f0f10]"
                 >
                   {[
                     { id: 'bridge' as const, label: '30s Bridge' },
@@ -290,8 +290,8 @@ export const ConnectionsPanel: FC = () => {
                       onClick={() => setAuthTab(tab.id)}
                       className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors ${
                         authTab === tab.id
-                          ? 'bg-[#18181b] text-white dark:bg-[#f5f2ed] dark:text-[#1b1713]'
-                          : 'text-[#71717a] hover:text-[#18181b] dark:text-[#9d968d] dark:hover:text-[#ece7df]'
+                          ? 'bg-[#007fff] text-white dark:bg-[#007fff] dark:text-white'
+                          : 'text-[#7d7c82] hover:text-[#24232b] dark:text-[#9e9e9e] dark:hover:text-[#ebe9ee]'
                       }`}
                     >
                       {tab.label}
@@ -300,11 +300,11 @@ export const ConnectionsPanel: FC = () => {
                 </div>
 
             {authTab === 'bridge' && (
-              <div className="space-y-2 rounded-xl border border-[#e4e4e7] bg-[#ffffff] p-2.5 dark:border-[#38332e] dark:bg-[#171615]">
-                <p className="text-[11px] leading-relaxed text-[#52525b] dark:text-[#c7bfb5]">
+              <div className="space-y-2 rounded-xl border border-[#e8e7e7] bg-[#ffffff] p-2.5 dark:border-[#343438] dark:bg-[#0f0f10]">
+                <p className="text-[11px] leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                   Runs under your own Google account with zero Cloud Console setup and never expires:
                 </p>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="ci-button-group flex flex-wrap items-center">
                   <button
                     type="button"
                     data-slot="copy-bridge-script"
@@ -323,10 +323,10 @@ export const ConnectionsPanel: FC = () => {
                     2. Open script.new <ExternalLinkIcon className="size-3" />
                   </a>
                 </div>
-                <p className="text-[10px] text-[#71717a] dark:text-[#9d968d]">
+                <p className="text-[10px] text-[#7d7c82] dark:text-[#9e9e9e]">
                   Paste, click <strong>Deploy → New deployment → Web app</strong> (Execute as <strong>Me</strong>, Access <strong>Anyone</strong>), then paste your <code>/exec</code> URL below:
                 </p>
-                <div className="flex gap-1.5">
+                <div className="ci-button-group">
                   <input
                     type="url"
                     value={bridgeInput}
@@ -339,7 +339,7 @@ export const ConnectionsPanel: FC = () => {
                     data-slot="connect-bridge-btn"
                     disabled={googleBusy || !bridgeInput.trim()}
                     onClick={() => void handleBridgeConnect()}
-                    className="shrink-0 rounded-full bg-[#18181b] px-3 py-1 text-[11px] font-medium text-white disabled:opacity-50 dark:bg-[#f5f2ed] dark:text-[#1b1713]"
+                    className="shrink-0 rounded-full bg-[#007fff] px-3 py-1 text-[11px] font-medium text-white disabled:opacity-50 dark:bg-[#007fff] dark:text-white"
                   >
                     {googleBusy ? <Loader2Icon className="size-3.5 animate-spin" /> : 'Connect'}
                   </button>
@@ -348,8 +348,8 @@ export const ConnectionsPanel: FC = () => {
             )}
 
             {authTab === 'ics' && (
-              <div className="space-y-2 rounded-xl border border-[#e4e4e7] bg-[#ffffff] p-2.5 dark:border-[#38332e] dark:bg-[#171615]">
-                <p className="text-[11px] leading-relaxed text-[#52525b] dark:text-[#c7bfb5]">
+              <div className="space-y-2 rounded-xl border border-[#e8e7e7] bg-[#ffffff] p-2.5 dark:border-[#343438] dark:bg-[#0f0f10]">
+                <p className="text-[11px] leading-relaxed text-[#55545e] dark:text-[#c9c6d1]">
                   Export or download an <code>.ics</code> file from Google Calendar, Apple Calendar, or a booking email to check events and free slots 100% offline.
                 </p>
                 <input
@@ -377,7 +377,7 @@ export const ConnectionsPanel: FC = () => {
                   <label htmlFor="g-client-id" className="mb-1 block text-[11px] font-medium">
                     Google Web OAuth Client ID
                   </label>
-                  <div className="flex gap-1.5">
+                  <div className="ci-button-group">
                     <input
                       id="g-client-id"
                       type="text"
@@ -393,14 +393,14 @@ export const ConnectionsPanel: FC = () => {
                       type="button"
                       disabled={googleBusy}
                       onClick={() => void handleGoogleSignIn()}
-                      className="shrink-0 rounded-full bg-[#18181b] px-3 py-1 text-[11px] font-medium text-white disabled:opacity-50 dark:bg-[#f5f2ed] dark:text-[#1b1713]"
+                      className="shrink-0 rounded-full bg-[#007fff] px-3 py-1 text-[11px] font-medium text-white disabled:opacity-50 dark:bg-[#007fff] dark:text-white"
                     >
                       {googleBusy ? <Loader2Icon className="size-3.5 animate-spin" /> : 'Sign in'}
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#71717a] dark:text-[#9d968d]">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">
                   <button
                     type="button"
                     onClick={() => setShowTokenBox((v) => !v)}
@@ -418,7 +418,7 @@ export const ConnectionsPanel: FC = () => {
                 </div>
 
                 {showTokenBox && (
-                  <div className="space-y-1.5 rounded-lg border border-[#e4e4e7] bg-[#ffffff] p-2 dark:border-[#38332e] dark:bg-[#171615]">
+                  <div className="space-y-1.5 rounded-lg border border-[#e8e7e7] bg-[#ffffff] p-2 dark:border-[#343438] dark:bg-[#0f0f10]">
                     <input
                       type="password"
                       value={tokenInput}
@@ -431,7 +431,7 @@ export const ConnectionsPanel: FC = () => {
                         href="https://developers.google.com/oauthplayground/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[10px] text-[#71717a] hover:underline dark:text-[#9d968d]"
+                        className="inline-flex items-center gap-1 text-[10px] text-[#7d7c82] hover:underline dark:text-[#9e9e9e]"
                       >
                         OAuth Playground <ExternalLinkIcon className="size-2.5" />
                       </a>
@@ -448,7 +448,7 @@ export const ConnectionsPanel: FC = () => {
                 )}
 
                 {showGuide && (
-                  <ol className="list-inside list-decimal space-y-1 rounded-lg border border-[#e4e4e7] bg-[#ffffff] p-2.5 text-[11px] leading-relaxed text-[#52525b] dark:border-[#38332e] dark:bg-[#171615] dark:text-[#c7bfb5]">
+                  <ol className="list-inside list-decimal space-y-1 rounded-lg border border-[#e8e7e7] bg-[#ffffff] p-2.5 text-[11px] leading-relaxed text-[#55545e] dark:border-[#343438] dark:bg-[#0f0f10] dark:text-[#c9c6d1]">
                     <li>Enable Google Calendar, Gmail, Tasks, Drive, and People APIs in Google Cloud Console.</li>
                     <li>
                       Create a <strong>Web application</strong> OAuth Client ID and add authorized JS origin:{' '}

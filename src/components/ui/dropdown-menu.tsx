@@ -42,7 +42,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "bg-popover text-popover-foreground data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 ring-foreground/10 z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--radius-surface,var(--radius-lg))] p-1.5 ring-1 duration-100 outline-none data-closed:overflow-hidden",
+            "bg-popover text-popover-foreground ring-foreground/10 z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--radius-surface,var(--radius-lg))] p-1.5 ring-1 outline-none data-closed:overflow-hidden transition-[opacity,translate,scale,transform] duration-150 ease-[var(--ci-ease-out)] data-starting-style:scale-[0.97] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-[side=bottom]:data-starting-style:translate-y-1 data-[side=bottom]:data-ending-style:translate-y-1 data-[side=top]:data-starting-style:-translate-y-1 data-[side=top]:data-ending-style:-translate-y-1 data-[side=left]:data-starting-style:-translate-x-1 data-[side=left]:data-ending-style:-translate-x-1 data-[side=right]:data-starting-style:translate-x-1 data-[side=right]:data-ending-style:translate-x-1",
             className,
           )}
           {...props}
@@ -139,7 +139,7 @@ function DropdownMenuSubContent({
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "bg-popover text-popover-foreground data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 ring-foreground/10 w-auto min-w-[96px] rounded-[var(--radius-surface,var(--radius-lg))] p-1 ring-1 duration-100",
+        "bg-popover text-popover-foreground ring-foreground/10 w-auto min-w-[96px] rounded-[var(--radius-surface,var(--radius-lg))] p-1 ring-1 outline-none transition-[opacity,translate,scale,transform] duration-150 ease-[var(--ci-ease-out)] data-starting-style:scale-[0.97] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-[side=bottom]:data-starting-style:translate-y-1 data-[side=bottom]:data-ending-style:translate-y-1 data-[side=top]:data-starting-style:-translate-y-1 data-[side=top]:data-ending-style:-translate-y-1 data-[side=left]:data-starting-style:-translate-x-1 data-[side=left]:data-ending-style:-translate-x-1 data-[side=right]:data-starting-style:translate-x-1 data-[side=right]:data-ending-style:translate-x-1",
         className,
       )}
       align={align}

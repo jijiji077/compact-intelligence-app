@@ -54,6 +54,7 @@ function CopyButton({
   return (
     <button
       type="button"
+      data-slot="code-copy"
       aria-label="Copy code"
       onClick={async () => {
         try {
@@ -161,7 +162,7 @@ export function CodeBlock({
       {...props}
     >
       {title ? (
-        <figcaption className="border-foreground/10 flex h-9 shrink-0 items-center justify-between gap-2 border-b py-0 ps-3.5 pe-2">
+        <figcaption data-slot="code-header" className="border-foreground/10 flex h-9 shrink-0 items-center justify-between gap-2 border-b py-0 ps-3.5 pe-2">
           <span className="text-muted-foreground min-w-0 truncate font-mono text-[11px] font-medium tracking-wide">
             {title}
           </span>
