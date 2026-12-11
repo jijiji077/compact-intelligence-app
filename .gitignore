@@ -15,6 +15,26 @@ artifacts/aws
 .ci-tmp/
 *.local
 
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/credentials.json
+**/*credentials*.json
+**/secrets.*
+**/*service-account*.json
+**/google-services.json
+**/GoogleService-Info.plist
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

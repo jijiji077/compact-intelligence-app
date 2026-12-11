@@ -1,5 +1,36 @@
 apply plugin: 'com.android.application'
 
+def productionSigningPropertiesFile = new File(
+    System.getProperty("user.home"),
+    ".config/compactintelligence/android-signing/release-signing.properties"
+)
+def productionSigningProperties = new Properties()
+if (productionSigningPropertiesFile.isFile()) {
+    productionSigningPropertiesFile.withInputStream { input ->
+        productionSigningProperties.load(input)
+    }
+}
+def productionSigningStorePath = productionSigningProperties.getProperty("storeFile")
+def productionSigningStoreFile = productionSigningStorePath
+    ? new File(productionSigningStorePath)
+    : new File(productionSigningPropertiesFile.parentFile, "compact-intelligence-release.p12")
+def productionSigningConfigured =
+    productionSigningProperties.getProperty("storePassword") &&
+    productionSigningProperties.getProperty("keyAlias") &&
+    productionSigningProperties.getProperty("keyPassword") &&
+    productionSigningStoreFile.isFile()
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def releaseTasks = taskGraph.allTasks.findAll { task ->
+        task.project == project && task.name.toLowerCase(Locale.ROOT).contains("release")
+    }
+    if (releaseTasks && !productionSigningConfigured) {
+        throw new GradleException(
+            "Production Android signing is not configured. Complete the local signing setup before building a release."
+        )
+    }
+}
+
 android {
     namespace = "in.compactintelligence.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -46,8 +77,18 @@ android {
             version "4.1.2"
         }
     }
+    signingConfigs {
+        production {
+            storeFile productionSigningStoreFile
+            storePassword productionSigningProperties.getProperty("storePassword", "")
+            keyAlias productionSigningProperties.getProperty("keyAlias", "compact-intelligence-release")
+            keyPassword productionSigningProperties.getProperty("keyPassword", "")
+            storeType "PKCS12"
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.production
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
