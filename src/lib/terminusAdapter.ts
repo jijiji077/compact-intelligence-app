@@ -230,6 +230,7 @@ export async function warmLocalPrefixCache(): Promise<void> {
         max_tokens: 1,
         temperature: 0,
         reasoning_effort: 'none',
+        chat_template_kwargs: { enable_thinking: false },
         stream: false,
       }),
       signal: controller.signal,
@@ -674,6 +675,7 @@ async function* streamCompletionAttempt(
     temperature: liveSettings.temperature,
     top_p: liveSettings.topP,
     max_tokens: maxTokensCap,
+    chat_template_kwargs: { enable_thinking: useReasoning, reasoning_effort: useReasoning ? 'high' : 'none' },
     ...(openAiTools.length > 0 ? { tools: openAiTools } : {}),
     ...(useReasoning
       ? {

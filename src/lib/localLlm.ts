@@ -4,25 +4,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { telemetryStore } from '@/lib/telemetryStore';
 import { warmLocalPrefixCache } from '@/lib/terminusAdapter';
 
-export type TerminusQuantVariant = 'q4_k_m' | 'q4_0';
-
-export const TERMINUS_GGUF_PRESETS: Record<
-  TerminusQuantVariant,
-  { fileName: string; url: string; label: string; sizeLabel: string }
-> = {
-  q4_0: {
-    fileName: 'opd-dense-v16-q4_0.gguf',
-    url: 'https://sias-indic-pipeline.s3.us-east-1.amazonaws.com/scratch/site/opd-dense-v16-step1415/mobile-formats/gguf-q4_0/model.gguf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQLEBWJUKB4YPOOP4%2F20261204%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261204T094759Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=04043f8f5b92d635e2c06c12901b4823ee22872b28bda808cabaeb69454225f4',
-    label: 'Terminus 1 (Fast · KleidiAI)',
-    sizeLabel: '881 MB',
-  },
-  q4_k_m: {
-    fileName: 'opd-dense-v16-q4_k_m.gguf',
-    url: 'https://sias-indic-pipeline.s3.us-east-1.amazonaws.com/scratch/site/opd-dense-v16-step1415/mobile-formats/gguf-q4_k_m/model.gguf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQLEBWJUKB4YPOOP4%2F20261204%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261204T094759Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=408c66b00bc26e127f9b39fc134395c81a6ef1fa81079ece07655cf25d3c05de',
-    label: 'Terminus 1 (Q4_K_M)',
-    sizeLabel: '950 MB',
-  },
-};
+import { TERMINUS_GGUF_PRESETS, TERMINUS_QUANT_VARIANTS, type TerminusQuantVariant } from '@/lib/modelCatalog';
+export { TERMINUS_GGUF_PRESETS, TERMINUS_QUANT_VARIANTS, quantVariantForFileName } from '@/lib/modelCatalog';
+export type { TerminusQuantVariant } from '@/lib/modelCatalog';
 
 export interface InstalledModelFile {
   fileName: string;
@@ -83,6 +67,8 @@ interface LocalModelPluginInterface {
   downloadModel(options?: {
     url?: string;
     fileName?: string;
+    sha256?: string;
+    expectedBytes?: number;
   }): Promise<{
     ok: boolean;
     alreadyInstalled?: boolean;
@@ -155,8 +141,7 @@ const INITIAL_STATE: LocalLlmState = {
 
 function pickPreferredModel(models: InstalledModelFile[]): InstalledModelFile | undefined {
   return (
-    models.find((m) => m.fileName.includes('opd-dense-v16-q4_0')) ??
-    models.find((m) => m.fileName.includes('opd-dense-v16-q4_k_m')) ??
+    TERMINUS_QUANT_VARIANTS.map((variant) => models.find((m) => m.fileName === TERMINUS_GGUF_PRESETS[variant].fileName)).find(Boolean) ??
     models.find((m) => m.fileName.toLowerCase().includes('q4_0')) ??
     models.find((m) => m.fileName.toLowerCase().includes('q4_k_m')) ??
     models[0]
@@ -332,12 +317,16 @@ class LocalLlmStore {
     }
   }
 
-  async downloadModel(variant: TerminusQuantVariant = 'q4_0'): Promise<void> {
+  async downloadModel(variant: TerminusQuantVariant = 'q4_k_m'): Promise<void> {
     const preset = TERMINUS_GGUF_PRESETS[variant];
-    return this.downloadFromUrl(preset.url, preset.fileName);
+    if (!preset.url) {
+      this.setState({ error: 'Model downloads are temporarily unavailable. Please try again later.' });
+      return;
+    }
+    return this.downloadFromUrl(preset.url, preset.fileName, preset.sha256, preset.sizeBytes);
   }
 
-  async downloadFromUrl(url: string, fileName = 'terminus-custom.gguf'): Promise<void> {
+  async downloadFromUrl(url: string, fileName = 'terminus-custom.gguf', sha256?: string, expectedBytes?: number): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
     const cleanedUrl = url.trim();
     if (!cleanedUrl) return;
@@ -358,6 +347,8 @@ class LocalLlmStore {
       const res = await LocalModelPlugin.downloadModel({
         url: cleanedUrl,
         fileName: resolvedName,
+        sha256,
+        expectedBytes,
       });
       if (res.alreadyInstalled) {
         this.autoStartPendingDownload = false;

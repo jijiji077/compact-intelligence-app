@@ -52,3 +52,10 @@ android/.cxx
 android/app/.cxx
 android/app/build
 android/llama.cpp
+
+# Python helper bytecode
+__pycache__/
+
+# Verified local build outputs
+artifacts/local/
+public/licenses/

@@ -37,10 +37,9 @@ final class ModelStorageHelper {
     private static final long MIN_VALID_GGUF_BYTES = 1024L * 1024L;
     private static final long MIN_PUBLIC_COPY_HEADROOM_BYTES = 512L * 1024L * 1024L;
 
-    static final String DEFAULT_MODEL_URL =
-        "https://sias-indic-pipeline.s3.us-east-1.amazonaws.com/scratch/site/opd-dense-v16-step1415/mobile-formats/gguf-q4_0/model.gguf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQLEBWJUKB4YPOOP4%2F20261204%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261204T094759Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=04043f8f5b92d635e2c06c12901b4823ee22872b28bda808cabaeb69454225f4";
-    static final String DEFAULT_MODEL_FILE = "opd-dense-v16-q4_0.gguf";
-    static final String DEFAULT_ALIAS = "terminus-opd-v16:q4_0";
+    static final String DEFAULT_MODEL_URL = "";
+    static final String DEFAULT_MODEL_FILE = "terminus-1-900899e5cdd8-q4_k_m.gguf";
+    static final String DEFAULT_ALIAS = "terminus-1";
 
     private ModelStorageHelper() {}
 
