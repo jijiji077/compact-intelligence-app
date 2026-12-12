@@ -1,5 +1,6 @@
 import type { ThreadMessage } from '@assistant-ui/react';
 import { normalizeConnectorCall } from '@/lib/connectors/connectorRegistry';
+export { InlineThinkSplitter } from '@/lib/reasoningStream';
 
 export type LoopInterruptReason =
   | 'thinking_budget'
@@ -90,69 +91,6 @@ export function salvagePartialReasoning(reasoning: string, maxChars = 340): stri
   const cut = cleaned.slice(0, maxChars);
   const lastPeriod = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('\n'));
   return (lastPeriod > 120 ? cut.slice(0, lastPeriod + 1) : cut).trim();
-}
-
-/**
- * Splits inline `<think>...</think>` blocks emitted inside `delta.content` (common on Ollama /
- * non-jinja OpenAI runtimes) across arbitrary chunk boundaries into separated reasoning & visible content.
- */
-export class InlineThinkSplitter {
-  private inThink = false;
-  private carry = '';
-
-  push(chunk: string): { reasoning: string; content: string } {
-    let buf = this.carry + chunk;
-    this.carry = '';
-    let reasoning = '';
-    let content = '';
-
-    while (buf.length > 0) {
-      if (!this.inThink) {
-        const openIdx = buf.indexOf('<think>');
-        if (openIdx === -1) {
-          const safeLen = buf.includes('<')
-            ? Math.max(0, buf.lastIndexOf('<'))
-            : buf.length;
-          if (safeLen < buf.length && '<think>'.startsWith(buf.slice(safeLen))) {
-            content += buf.slice(0, safeLen);
-            this.carry = buf.slice(safeLen);
-          } else {
-            content += buf;
-          }
-          break;
-        }
-        content += buf.slice(0, openIdx);
-        buf = buf.slice(openIdx + 7);
-        this.inThink = true;
-      } else {
-        const closeIdx = buf.indexOf('</think>');
-        if (closeIdx === -1) {
-          const safeLen = buf.includes('<')
-            ? Math.max(0, buf.lastIndexOf('<'))
-            : buf.length;
-          if (safeLen < buf.length && '</think>'.startsWith(buf.slice(safeLen))) {
-            reasoning += buf.slice(0, safeLen);
-            this.carry = buf.slice(safeLen);
-          } else {
-            reasoning += buf;
-          }
-          break;
-        }
-        reasoning += buf.slice(0, closeIdx);
-        buf = buf.slice(closeIdx + 8);
-        this.inThink = false;
-      }
-    }
-
-    return { reasoning, content };
-  }
-
-  flush(): { reasoning: string; content: string } {
-    if (!this.carry) return { reasoning: '', content: '' };
-    const rest = this.carry;
-    this.carry = '';
-    return this.inThink ? { reasoning: rest, content: '' } : { reasoning: '', content: rest };
-  }
 }
 
 /**

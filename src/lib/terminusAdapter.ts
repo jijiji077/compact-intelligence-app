@@ -672,6 +672,7 @@ async function* streamCompletionAttempt(
     temperature: liveSettings.temperature,
     top_p: liveSettings.topP,
     max_tokens: maxTokensCap,
+    reasoning_format: 'deepseek',
     chat_template_kwargs: { enable_thinking: useReasoning, reasoning_effort: useReasoning ? (effectiveBudget <= 512 ? 'low' : 'high') : 'none' },
     ...(openAiTools.length > 0 ? { tools: openAiTools } : {}),
     ...(useReasoning
@@ -771,7 +772,10 @@ async function* streamCompletionAttempt(
   // The backend counts actual tokens and closes thinking before generating the answer.
   // A second character-based budget here used to abort that transition prematurely.
   const watchdog = new StreamingLoopWatchdog(effectiveBudget, false);
-  const thinkSplitter = new InlineThinkSplitter();
+  // With structured server extraction, a first content delta can be an immediate
+  // final answer with no reasoning at all. Assume a prefilled thought only for raw output.
+  const thinkSplitter = new InlineThinkSplitter(useReasoning && requestBody.reasoning_format === 'none');
+  let hasStructuredReasoning = false;
 
   let buffer = '';
   let accumulatedText = '';
@@ -906,11 +910,15 @@ async function* streamCompletionAttempt(
         let toolArgsStreaming = false;
 
         const deltaReasoning =
-          typeof delta.reasoning === 'string'
+          typeof delta.reasoning === 'string' && delta.reasoning.length > 0
             ? delta.reasoning
             : typeof delta.reasoning_content === 'string'
               ? delta.reasoning_content
               : '';
+        if (deltaReasoning.length > 0 && !hasStructuredReasoning) {
+          hasStructuredReasoning = true;
+          thinkSplitter.useStructuredReasoning();
+        }
         const split =
           typeof delta.content === 'string' && delta.content.length > 0
             ? thinkSplitter.push(delta.content)
