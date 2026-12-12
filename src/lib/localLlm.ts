@@ -4,7 +4,7 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { telemetryStore } from '@/lib/telemetryStore';
 import { warmLocalPrefixCache } from '@/lib/terminusAdapter';
 
-import { TERMINUS_GGUF_PRESETS, type TerminusQuantVariant } from '@/lib/modelCatalog';
+import { TERMINUS_GGUF_PRESETS, TERMINUS_QUANT_VARIANTS, type TerminusQuantVariant } from '@/lib/modelCatalog';
 export { TERMINUS_GGUF_PRESETS, TERMINUS_QUANT_VARIANTS, quantVariantForFileName } from '@/lib/modelCatalog';
 export type { TerminusQuantVariant } from '@/lib/modelCatalog';
 
@@ -141,8 +141,7 @@ const INITIAL_STATE: LocalLlmState = {
 
 function pickPreferredModel(models: InstalledModelFile[]): InstalledModelFile | undefined {
   return (
-    models.find((m) => m.fileName.includes('opd-dense-v16-q4_0')) ??
-    models.find((m) => m.fileName.includes('opd-dense-v16-q4_k_m')) ??
+    TERMINUS_QUANT_VARIANTS.map((variant) => models.find((m) => m.fileName === TERMINUS_GGUF_PRESETS[variant].fileName)).find(Boolean) ??
     models.find((m) => m.fileName.toLowerCase().includes('q4_0')) ??
     models.find((m) => m.fileName.toLowerCase().includes('q4_k_m')) ??
     models[0]
