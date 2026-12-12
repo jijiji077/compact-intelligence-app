@@ -22,6 +22,7 @@ import {
   type LoopInterruptReason,
 } from '@/lib/loopGuard';
 import { planStore } from '@/lib/planStore';
+import { generationBudget } from '@/lib/generationBudget';
 import { ragClient, type RagMatch } from '@/lib/ragClient';
 import { settingsStore, TOOL_CATALOG } from '@/lib/settingsStore';
 import { getModelsEndpointUrl, telemetryStore } from '@/lib/telemetryStore';
@@ -589,8 +590,6 @@ async function* emitAndExecuteToolCalls(
   };
 }
 
-const DEFAULT_SAFE_MAX_TOKENS = 1024;
-const RECOVERY_SAFE_MAX_TOKENS = 768;
 const TOOL_STREAM_FLUSH_MS = 200;
 const STREAM_IDLE_STALL_MS = 35_000;
 const REASONING_BUDGET_SENTINEL = 'Stopping thought here to answer directly.';
@@ -654,8 +653,7 @@ async function* streamCompletionAttempt(
   } = params;
 
   const liveSettings = settingsStore.getState();
-  const useReasoning = thinkingEnabled && !forceDirectAnswer;
-  const effectiveBudget = Math.max(64, thinkingBudgetOverride ?? liveSettings.thinkingBudgetTokens);
+  const requestedThinkingBudget = Math.max(64, thinkingBudgetOverride ?? liveSettings.thinkingBudgetTokens);
   const fittedMessages = fitChatMessagesToContextBudget(messages);
   const estPromptChars =
     fittedMessages.reduce(
@@ -663,11 +661,10 @@ async function* streamCompletionAttempt(
       0,
     ) + JSON.stringify(openAiTools).length;
   const estPromptTokens = Math.ceil(estPromptChars / 3.4);
-  const contextHeadroom = Math.max(512, 3968 - estPromptTokens);
-  const requestedCap = forceDirectAnswer
-    ? Math.min(liveSettings.maxTokens ?? RECOVERY_SAFE_MAX_TOKENS, RECOVERY_SAFE_MAX_TOKENS)
-    : liveSettings.maxTokens ?? Math.max(DEFAULT_SAFE_MAX_TOKENS, useReasoning ? effectiveBudget + 768 : 0);
-  const maxTokensCap = Math.min(requestedCap, contextHeadroom);
+  const { maxTokens: maxTokensCap, thinkingTokens: effectiveBudget } = generationBudget(
+    estPromptTokens, liveSettings.maxTokens, requestedThinkingBudget, forceDirectAnswer,
+  );
+  const useReasoning = thinkingEnabled && !forceDirectAnswer && effectiveBudget >= 64;
 
   const requestBody: Record<string, unknown> = {
     model: modelId,
@@ -771,7 +768,9 @@ async function* streamCompletionAttempt(
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  const watchdog = new StreamingLoopWatchdog(effectiveBudget);
+  // The backend counts actual tokens and closes thinking before generating the answer.
+  // A second character-based budget here used to abort that transition prematurely.
+  const watchdog = new StreamingLoopWatchdog(effectiveBudget, false);
   const thinkSplitter = new InlineThinkSplitter();
 
   let buffer = '';
@@ -1241,7 +1240,8 @@ export function createTerminusAdapter(options: TerminusAdapterOptions): ChatMode
           attempt.interruptedReason === 'thinking_budget' ||
           attempt.interruptedReason === 'thinking_loop' ||
           attempt.interruptedReason === 'tool_args_loop' ||
-          attempt.interruptedReason === 'stream_stall';
+          attempt.interruptedReason === 'stream_stall' ||
+          attempt.finishReason === 'length';
         if (
           needsRecovery &&
           attempt.accumulatedText.trim().length === 0 &&
@@ -1374,6 +1374,12 @@ export function createTerminusAdapter(options: TerminusAdapterOptions): ChatMode
           settingsStore.patchLastDebugSummary(
             `${attempt.finishReason ?? 'complete'} · TTFT ${snap.ttftMs ?? '--'}ms · ${snap.tokensPerSec} tok/s`,
           );
+          yield {
+            content: finalParts,
+            status: attempt.finishReason === 'length'
+              ? { type: 'incomplete', reason: 'length' }
+              : { type: 'complete', reason: 'stop' },
+          };
         }
       } catch (err) {
         if (isAbortError(err)) {

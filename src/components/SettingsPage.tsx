@@ -1281,13 +1281,13 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                     </div>
                     <div>
                       <label htmlFor="dev-maxtokens" className="mb-1 block text-[11px] font-medium">
-                        Max Tokens (blank = 1024 loop cap)
+                        Max Tokens (blank = available context)
                       </label>
                       <input
                         id="dev-maxtokens"
                         type="number"
                         min="64"
-                        placeholder="1024 default"
+                        placeholder="Automatic"
                         value={settings.maxTokens ?? ''}
                         onChange={(e) => {
                           const n = Number(e.target.value);

@@ -168,8 +168,10 @@ export class StreamingLoopWatchdog {
   private contentChecks = 0;
   private toolArgChecks = 0;
 
-  constructor(thinkingBudgetTokens: number) {
-    this.maxReasoningTokens = Math.max(64, thinkingBudgetTokens) + 96;
+  constructor(thinkingBudgetTokens: number, enforceEstimatedBudget = true) {
+    this.maxReasoningTokens = enforceEstimatedBudget
+      ? Math.max(64, thinkingBudgetTokens) + 96
+      : Number.POSITIVE_INFINITY;
   }
 
   feedReasoning(chunk: string): WatchdogDecision {

@@ -1479,6 +1479,11 @@ const ChatMessage: FC<{ assistantPhase: AssistantPhase }> = ({
               </div>
             </AuiIf>
             <RagSources />
+            <AuiIf condition={(s) => s.message.status?.type === 'incomplete' && s.message.status.reason === 'length'}>
+              <p role="status" className="mt-2 text-xs text-[#7d7c82] dark:text-[#9e9e9e]">
+                Response reached the token or context limit. Ask to continue, or start a new chat for more space.
+              </p>
+            </AuiIf>
             <MessagePrimitive.Error>
               <ErrorPrimitive.Root className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
                 <ErrorPrimitive.Message className="line-clamp-3" />
