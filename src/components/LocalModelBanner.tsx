@@ -1,6 +1,8 @@
 import type { FC } from 'react';
 import {
   TERMINUS_GGUF_PRESETS,
+  TERMINUS_QUANT_VARIANTS,
+  quantVariantForFileName,
   formatBytesShort,
   formatDownloadEta,
   formatDownloadSpeed,
@@ -21,7 +23,7 @@ export const LocalModelBanner: FC = () => {
   const etaText = formatDownloadEta(llm.downloadEtaSeconds);
   const hasPartial = !llm.isDownloading && llm.resumableBytes > 0 && llm.resumableTotalBytes > 0;
   const resumeVariant =
-    llm.resumableFileName?.includes('q4_k_m') ? 'q4_k_m' : ('q4_0' as const);
+    quantVariantForFileName(llm.resumableFileName);
 
   return (
     <div
@@ -32,7 +34,9 @@ export const LocalModelBanner: FC = () => {
         <div className="space-y-1.5">
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-2 gap-y-1">
             <span className="min-w-0 flex-[1_1_12rem] truncate font-medium">
-              {llm.downloadState === 'saving'
+              {llm.downloadState === 'verifying'
+                ? 'Verifying model…'
+                : llm.downloadState === 'saving'
                 ? 'Saving model to phone…'
                 : llm.downloadState === 'importing'
                   ? `Importing ${llm.activeDownloadName ?? 'model'}…`
@@ -95,7 +99,7 @@ export const LocalModelBanner: FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="block font-medium">
-              Terminus 1 ({TERMINUS_GGUF_PRESETS.q4_0.sizeLabel})
+              Terminus 1 ({TERMINUS_GGUF_PRESETS.q4_k_m.sizeLabel})
             </span>
             <span className="block text-[11px] text-[#7d7c82] dark:text-[#9e9e9e]">
               {llm.error
@@ -106,13 +110,13 @@ export const LocalModelBanner: FC = () => {
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void localLlm.downloadModel(hasPartial ? resumeVariant : 'q4_0')}
-              className="rounded-full bg-[#007fff] px-3 py-1 text-[11px] font-medium text-white transition-opacity hover:opacity-90 dark:bg-[#007fff] dark:text-white"
-            >
-              {hasPartial ? 'Resume Download' : 'Download Q4_0'}
-            </button>
+            {(hasPartial ? [resumeVariant] : TERMINUS_QUANT_VARIANTS).map((variant) => (
+              <button key={variant} type="button"
+                onClick={() => void localLlm.downloadModel(variant)}
+                className="rounded-full bg-[#007fff] px-3 py-1 text-[11px] font-medium text-white transition-opacity hover:opacity-90">
+                {hasPartial ? 'Resume' : 'Download'} {TERMINUS_GGUF_PRESETS[variant].label} ({TERMINUS_GGUF_PRESETS[variant].sizeLabel})
+              </button>
+            ))}
             <button
               type="button"
               onClick={() => void localLlm.importModel()}

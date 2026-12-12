@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   TERMINUS_GGUF_PRESETS,
+  TERMINUS_QUANT_VARIANTS,
   formatBytesShort,
   formatDownloadEta,
   formatDownloadSpeed,
@@ -533,7 +534,9 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       <div className="mt-4 rounded-xl border border-[#e8e7e7] bg-[#f0eff2] p-3 dark:border-[#343438] dark:bg-[#141416]">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="truncate font-medium">
-                            {llm.downloadState === 'saving'
+                            {llm.downloadState === 'verifying'
+                ? 'Verifying model…'
+                : llm.downloadState === 'saving'
                               ? 'Saving model to phone…'
                               : llm.downloadState === 'importing'
                                 ? `Importing ${llm.activeDownloadName ?? 'model'}…`
@@ -576,26 +579,14 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       </div>
                     ) : (
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void localLlm.downloadModel('q4_0')}
-                          className={pillBtn}
-                        >
-                          {llm.resumableFileName === TERMINUS_GGUF_PRESETS.q4_0.fileName &&
-                          llm.resumableBytes > 0
-                            ? `Resume ${TERMINUS_GGUF_PRESETS.q4_0.label}`
-                            : `Download ${TERMINUS_GGUF_PRESETS.q4_0.label} (${TERMINUS_GGUF_PRESETS.q4_0.sizeLabel})`}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void localLlm.downloadModel('q4_k_m')}
-                          className={pillBtn}
-                        >
-                          {llm.resumableFileName === TERMINUS_GGUF_PRESETS.q4_k_m.fileName &&
-                          llm.resumableBytes > 0
-                            ? `Resume ${TERMINUS_GGUF_PRESETS.q4_k_m.label}`
-                            : `Download ${TERMINUS_GGUF_PRESETS.q4_k_m.label} (${TERMINUS_GGUF_PRESETS.q4_k_m.sizeLabel})`}
-                        </button>
+                        {TERMINUS_QUANT_VARIANTS.map((variant) => (
+                          <button key={variant} type="button"
+                            onClick={() => void localLlm.downloadModel(variant)} className={pillBtn}>
+                            {llm.resumableFileName === TERMINUS_GGUF_PRESETS[variant].fileName && llm.resumableBytes > 0
+                              ? `Resume ${TERMINUS_GGUF_PRESETS[variant].label}`
+                              : `Download ${TERMINUS_GGUF_PRESETS[variant].label} (${TERMINUS_GGUF_PRESETS[variant].sizeLabel})`}
+                          </button>
+                        ))}
                         <button
                           type="button"
                           onClick={() => void localLlm.importModel()}
@@ -612,7 +603,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                       </span>
                       {llm.installedModels.length === 0 ? (
                         <p className={mutedText}>
-                          No GGUF weights stored on this phone yet. Download Q4_K_M (~950 MB) or Q4_0 (~881 MB) above, or import a local `.gguf` file.
+                          No model is stored on this phone yet. Choose Q4M for balanced quality, Q4 for speed, or Q8 for higher precision. Downloads stay on your phone for offline use.
                         </p>
                       ) : (
                         <div className="space-y-2">

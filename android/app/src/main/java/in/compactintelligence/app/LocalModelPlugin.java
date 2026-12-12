@@ -275,6 +275,12 @@ public class LocalModelPlugin extends Plugin {
         File existing = ModelStorageHelper.findInstalledModel(getContext(), safeName);
         if (existing != null) {
             executor.execute(() -> {
+                try {
+                    ModelIntegrity.verify(existing, call.getString("sha256"), call.getLong("expectedBytes", 0L));
+                } catch (Exception error) {
+                    call.reject("The saved model failed verification. Remove it in Settings and download again.", error);
+                    return;
+                }
                 String pub = ModelStorageHelper.exportToPublicDownloads(getContext(), existing, safeName);
                 JSObject res = new JSObject();
                 res.put("ok", true);
@@ -310,7 +316,7 @@ public class LocalModelPlugin extends Plugin {
         lastError = null;
 
         try {
-            ModelDownloadService.requestStart(getContext(), url, safeName);
+            ModelDownloadService.requestStart(getContext(), url, safeName, call.getString("sha256"), call.getLong("expectedBytes", 0L));
             JSObject res = new JSObject();
             res.put("ok", true);
             res.put("alreadyInstalled", false);

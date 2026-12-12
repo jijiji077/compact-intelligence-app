@@ -61,6 +61,8 @@ public class ModelDownloadService extends Service {
     public static final String ACTION_CANCEL = "in.compactintelligence.app.action.CANCEL_MODEL_DOWNLOAD";
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_FILE_NAME = "fileName";
+    public static final String EXTRA_SHA256 = "sha256";
+    public static final String EXTRA_EXPECTED_BYTES = "expectedBytes";
 
     private static final String CHANNEL_ID = "compact_model_downloads";
     private static final int NOTIFICATION_ID = 4102;
@@ -144,10 +146,16 @@ public class ModelDownloadService extends Service {
     }
 
     public static void requestStart(Context ctx, String url, String fileName) {
+        requestStart(ctx, url, fileName, null, 0L);
+    }
+
+    public static void requestStart(Context ctx, String url, String fileName, String sha256, long expectedBytes) {
         Intent intent = new Intent(ctx.getApplicationContext(), ModelDownloadService.class);
         intent.setAction(ACTION_START);
         intent.putExtra(EXTRA_URL, url);
         intent.putExtra(EXTRA_FILE_NAME, fileName);
+        intent.putExtra(EXTRA_SHA256, sha256);
+        intent.putExtra(EXTRA_EXPECTED_BYTES, expectedBytes);
         ContextCompat.startForegroundService(ctx.getApplicationContext(), intent);
     }
 
@@ -307,7 +315,9 @@ public class ModelDownloadService extends Service {
         cancelRequested.set(false);
         ModelStorageHelper.saveLastDownloadRequest(this, url.trim(), safeName);
 
-        managerExecutor.execute(() -> runDownload(url.trim(), safeName));
+        final String sha256 = intent.getStringExtra(EXTRA_SHA256);
+        final long expectedBytes = intent.getLongExtra(EXTRA_EXPECTED_BYTES, 0L);
+        managerExecutor.execute(() -> runDownload(url.trim(), safeName, sha256, expectedBytes));
         return START_REDELIVER_INTENT;
     }
 
@@ -530,7 +540,7 @@ public class ModelDownloadService extends Service {
         }
     }
 
-    private void runDownload(String url, String safeName) {
+    private void runDownload(String url, String safeName, String sha256, long expectedBytes) {
         PowerManager.WakeLock wakeLock = null;
         WifiManager.WifiLock wifiLock = null;
         File modelsDir = ModelStorageHelper.getModelsDir(this);
@@ -541,6 +551,7 @@ public class ModelDownloadService extends Service {
         try {
             File existing = ModelStorageHelper.findInstalledModel(this, safeName);
             if (existing != null) {
+                ModelIntegrity.verify(existing, sha256, expectedBytes);
                 long sz = existing.length();
                 String pub = ModelStorageHelper.exportToPublicDownloads(this, existing, safeName);
                 ModelStorageHelper.saveCompletedModelRecord(this, safeName, existing.getAbsolutePath(), pub);
@@ -602,6 +613,18 @@ public class ModelDownloadService extends Service {
                 ModelStorageHelper.deleteQuietly(partFile);
                 ModelStorageHelper.deleteQuietly(metaFile);
                 throw new IllegalStateException("Downloaded file failed GGUF verification.");
+            }
+
+            updateSnapshot(new Snapshot(true, "verifying", safeName, 99,
+                partFile.length(), partFile.length(), 0L, -1, null, null, null));
+            updateOngoingNotification(buildProgressNotification(safeName, 99,
+                partFile.length(), partFile.length(), 0L, -1, "Verifying model…"));
+            try {
+                ModelIntegrity.verify(partFile, sha256, expectedBytes);
+            } catch (IOException error) {
+                ModelStorageHelper.deleteQuietly(partFile);
+                ModelStorageHelper.deleteQuietly(metaFile);
+                throw error;
             }
 
             if (destFile.exists()) {

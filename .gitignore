@@ -52,3 +52,6 @@ android/.cxx
 android/app/.cxx
 android/app/build
 android/llama.cpp
+
+# Python helper bytecode
+__pycache__/

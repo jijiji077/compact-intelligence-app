@@ -57,3 +57,34 @@ bash scripts/build-native-bench-aws.sh <ssh-alias> --deploy
 ```
 
 The remote directory defaults to `/home/ubuntu/ci-native-bench`; override it with `AWS_REMOTE_DIR`. The VM needs the same NDK and CMake versions as the APK build.
+
+## Terminus 1 production APKs
+
+The production catalog offers Q4, Q4M and Q8 from the same identity-repaired
+AntiDoom checkpoint (`900899e5cdd8`). Q4M is the default. Downloads use an
+AWS S3 origin through a permanent HTTPS CDN address, with resumable parallel
+requests and exact file-size/SHA-256 verification before installation. The
+supplied Compact Intelligence emblem is used in the app and launcher.
+
+On the approved Ubuntu 24.04 AWS **CPU** VM, provision the pinned SDK and tools:
+
+```bash
+sudo bash scripts/bootstrap-aws-apk.sh
+```
+
+Install the production PKCS12 and `release-signing.properties` securely under
+`~/.config/compactintelligence/android-signing/`, outside this checkout. Preserve
+that signing key for future Android updates. Then run:
+
+```bash
+VITE_MODEL_CDN_BASE_URL=https://YOUR-CDN/formats bash scripts/build-release-on-aws.sh
+```
+
+The script verifies the permanent model endpoints, builds both flavors, runs
+release unit tests and Android lint, verifies signing and 16 KB ZIP alignment,
+and checks the APK's logo, model catalog and ARM64 native backends. Outputs are
+`artifacts/aws/compact-{advanced,simple}-1.0.1.apk`, with SHA-256 and signature
+receipts. Native llama.cpp is pinned to commit
+`5fdfa6282936576d2f352d4b97f397a109f207a6`. A physical-device installation check
+remains separate from these build checks. The older AWS driver above continues
+to produce development debug APKs.
