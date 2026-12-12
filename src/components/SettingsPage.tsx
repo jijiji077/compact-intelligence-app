@@ -1281,7 +1281,7 @@ export const SettingsPage: FC<SettingsPageProps> = ({
                     </div>
                     <div>
                       <label htmlFor="dev-maxtokens" className="mb-1 block text-[11px] font-medium">
-                        Max Tokens (blank = available context)
+                        Max Tokens (blank = automatic)
                       </label>
                       <input
                         id="dev-maxtokens"

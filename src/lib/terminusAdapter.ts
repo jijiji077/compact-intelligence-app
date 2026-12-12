@@ -22,7 +22,7 @@ import {
   type LoopInterruptReason,
 } from '@/lib/loopGuard';
 import { planStore } from '@/lib/planStore';
-import { generationBudget } from '@/lib/generationBudget';
+import { generationBudget, RUNTIME_TOKEN_LIMITS } from '@/lib/generationBudget';
 import { ragClient, type RagMatch } from '@/lib/ragClient';
 import { settingsStore, TOOL_CATALOG } from '@/lib/settingsStore';
 import { getModelsEndpointUrl, telemetryStore } from '@/lib/telemetryStore';
@@ -654,7 +654,12 @@ async function* streamCompletionAttempt(
 
   const liveSettings = settingsStore.getState();
   const requestedThinkingBudget = Math.max(64, thinkingBudgetOverride ?? liveSettings.thinkingBudgetTokens);
-  const fittedMessages = fitChatMessagesToContextBudget(messages);
+  const promptCharBudget = RUNTIME_TOKEN_LIMITS.maxGenerationTokens === null ? undefined : Math.max(
+    2048,
+    (RUNTIME_TOKEN_LIMITS.contextWindow - RUNTIME_TOKEN_LIMITS.maxGenerationTokens - 128) * 3.4
+      - JSON.stringify(openAiTools).length,
+  );
+  const fittedMessages = fitChatMessagesToContextBudget(messages, promptCharBudget);
   const estPromptChars =
     fittedMessages.reduce(
       (sum, m) => sum + (typeof m.content === 'string' ? m.content.length : JSON.stringify(m.content).length),
