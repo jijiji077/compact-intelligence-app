@@ -666,7 +666,7 @@ async function* streamCompletionAttempt(
   const contextHeadroom = Math.max(512, 3968 - estPromptTokens);
   const requestedCap = forceDirectAnswer
     ? Math.min(liveSettings.maxTokens ?? RECOVERY_SAFE_MAX_TOKENS, RECOVERY_SAFE_MAX_TOKENS)
-    : liveSettings.maxTokens ?? DEFAULT_SAFE_MAX_TOKENS;
+    : liveSettings.maxTokens ?? Math.max(DEFAULT_SAFE_MAX_TOKENS, useReasoning ? effectiveBudget + 768 : 0);
   const maxTokensCap = Math.min(requestedCap, contextHeadroom);
 
   const requestBody: Record<string, unknown> = {
