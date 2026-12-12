@@ -675,10 +675,11 @@ async function* streamCompletionAttempt(
     temperature: liveSettings.temperature,
     top_p: liveSettings.topP,
     max_tokens: maxTokensCap,
-    chat_template_kwargs: { enable_thinking: useReasoning, reasoning_effort: useReasoning ? 'high' : 'none' },
+    chat_template_kwargs: { enable_thinking: useReasoning, reasoning_effort: useReasoning ? (effectiveBudget <= 512 ? 'low' : 'high') : 'none' },
     ...(openAiTools.length > 0 ? { tools: openAiTools } : {}),
     ...(useReasoning
       ? {
+        reasoning_effort: effectiveBudget <= 512 ? 'low' : 'high',
         reasoning_budget: effectiveBudget,
         thinking_budget_tokens: effectiveBudget,
         reasoning_budget_message: `\n${REASONING_BUDGET_SENTINEL}`,

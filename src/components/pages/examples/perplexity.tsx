@@ -817,25 +817,24 @@ const ThinkingToggle: FC<{
   onToggle: () => void;
 }> = ({ enabled, onToggle }) => {
   const isRunning = useAuiState((s) => s.thread.isRunning);
-
+  const settings = useSettingsStore();
+  const level = enabled ? (settings.thinkingBudgetTokens <= 512 ? 'low' : 'high') : 'off';
   return (
-    <button
-      type="button"
-      disabled={isRunning}
-      aria-pressed={enabled}
-      aria-label={enabled ? "Disable thinking" : "Enable thinking"}
-      onClick={onToggle}
-      title={enabled ? "Thinking enabled" : "Thinking disabled"}
-      className={cn(
-        "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm transition-[background-color,border-color,color,transform] duration-[var(--ci-duration-quick)] ease-[var(--ci-ease-out)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 sm:h-8",
-        enabled
-          ? "border-[#007fff] bg-[#007fff] text-white hover:bg-[#268fff] dark:border-[#007fff] dark:bg-[#007fff] dark:text-white dark:hover:bg-[#268fff]"
-          : "border-[#e8e7e7] bg-[#f0eff2] text-[#55545e] hover:bg-[#e8e7e7] dark:border-[#343438] dark:bg-[#25232c] dark:text-[#9e9e9e] dark:hover:bg-[#303034]",
-      )}
-    >
+    <div className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#557fb5] bg-[#f0eff2] px-3 dark:bg-[#25232c] sm:h-8">
       <BrainIcon className="size-3.5 shrink-0" />
-      <span className="hidden sm:inline">Thinking</span>
-    </button>
+      <select aria-label="Thinking level" title="Thinking level" value={level} disabled={isRunning}
+        className="max-w-44 bg-transparent text-sm outline-none disabled:opacity-60"
+        onChange={(event) => {
+          const next = event.target.value;
+          const shouldThink = next !== 'off';
+          settingsStore.patch({ thinkingBudgetTokens: next === 'high' ? 2048 : 256, defaultThinking: shouldThink });
+          if (enabled !== shouldThink) onToggle();
+        }}>
+        <option value="off">Thinking: Off</option>
+        <option value="low">Thinking: Low</option>
+        <option value="high">Thinking: High</option>
+      </select>
+    </div>
   );
 };
 

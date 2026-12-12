@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 
 export const DEFAULT_RUNTIME_URL =
   import.meta.env.VITE_RUNTIME_URL?.trim() || 'http://localhost:11434/v1/chat/completions';
-export const DEFAULT_MODEL_ID = 'terminus-opd-v16:q4_0';
+export const DEFAULT_MODEL_ID = import.meta.env.VITE_MODEL_ID?.trim() || 'Terminus-1';
 const WEB_FALLBACK_RUNTIME_URLS = [
   'http://127.0.0.1:11435/v1/chat/completions',
   'http://localhost:11435/v1/chat/completions',

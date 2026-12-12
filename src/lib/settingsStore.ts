@@ -232,7 +232,7 @@ export interface RuntimeSettingsState {
 }
 
 export const DEFAULT_SYSTEM_PROMPT =
-  'You are Compact, a fast local assistant. Answer general knowledge and coding directly; call a tool only when calculation, files, live lookup, or personal actions are needed.';
+  import.meta.env.VITE_SYSTEM_PROMPT?.trim() || 'You are Compact, a fast local assistant. Answer general knowledge and coding directly; call a tool only when calculation, files, live lookup, or personal actions are needed.';
 
 function createDefaultToolConfigs(): Record<ToolName, ToolRuntimeConfig> {
   const entries = TOOL_CATALOG.map((entry) => [
